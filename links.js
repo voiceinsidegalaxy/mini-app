@@ -7,7 +7,7 @@ const LINKS = {
   
   // Курсы
   abletonCourse: 'https://tribute.ru/your-ableton-link',
-  masteringCourse: 'https://tribute.ru/your-mastering-link',
+  masteringCourse: 'https://t.me/tribute/app?startapp=pNEN',
   
   // Все каналы (иконка внизу главной)
   allChannels: 'https://voiceinsidegalaxy.github.io/Link/'
