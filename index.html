@@ -88,21 +88,23 @@
             z-index: 1;
         }
 
-        /* Полноэкранная стеклянная плашка */
+        /* Исправленная стеклянная плашка — светлее и без артефактов */
         .card-content {
             position: absolute; 
-            inset: 0; /* Растягиваем на всю карточку */
+            inset: 3px; /* отступ от краёв чтобы убрать артефакты */
             
-            background: rgba(20, 20, 20, 0.65); /* Тёмная полупрозрачная основа */
-            backdrop-filter: blur(16px) saturate(120%); /* Размытие + насыщенность */
-            -webkit-backdrop-filter: blur(16px) saturate(120%);
+            background: rgba(30, 30, 30, 0.38); /* светлее */
+            backdrop-filter: blur(10px); /* меньше blur */
+            -webkit-backdrop-filter: blur(10px);
             
-            border: 1px solid rgba(255, 255, 255, 0.1); /* Тонкая рамка */
-            border-radius: var(--radius); /* Скругление как у карточки */
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 17px; /* чуть меньше чем у карточки */
+            
+            overflow: hidden; /* убирает артефакты */
             
             display: flex;
             flex-direction: column;
-            justify-content: flex-end; /* Контент прижат к низу */
+            justify-content: flex-end;
             padding: 20px;
             
             z-index: 2;
@@ -113,7 +115,7 @@
             text-shadow: 0 2px 10px rgba(0,0,0,0.3);
         }
         .card p { 
-            font-size: 0.85rem; color: rgba(255,255,255,0.8); margin-bottom: 16px; line-height: 1.4; 
+            font-size: 0.85rem; color: rgba(255,255,255,0.85); margin-bottom: 16px; line-height: 1.4; 
         }
 
         /* Кнопка внутри карточки */
@@ -125,7 +127,7 @@
             font-family: 'Inter', sans-serif;
             box-shadow: 0 4px 15px rgba(255,204,0,0.2);
             transition: all 0.2s ease;
-            align-self: flex-start; /* Кнопка слева */
+            align-self: flex-start;
         }
         .card-btn:active { transform: scale(0.95); }
 
