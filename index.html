@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>VIG+ Mini App</title>
+    <title>Voice Inside Galaxy</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
@@ -52,16 +52,11 @@
         .app-header {
             position: fixed; top: 0; left: 0; right: 0; height: 60px;
             background: rgba(0,0,0,0.8); backdrop-filter: blur(20px);
-            display: flex; align-items: center; justify-content: space-between;
+            display: flex; align-items: center; justify-content: center;
             padding: 0 16px; z-index: 100; border-bottom: 1px solid var(--border);
         }
-        .logo { font-size: 1.2rem; font-weight: 700; color: #fff; }
+        .logo { font-size: 1rem; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
         .logo span { color: var(--accent); }
-        .back-btn {
-            background: none; border: none; color: var(--accent);
-            font-size: 0.9rem; font-weight: 500; cursor: pointer;
-            font-family: 'Inter', sans-serif;
-        }
 
         /* Content */
         .content {
@@ -107,17 +102,19 @@
             text-shadow: 0 2px 10px rgba(255,204,0,0.3);
         }
         .hero-subtitle {
-            font-size: 1rem; font-weight: 600;
-            letter-spacing: 1px; margin-bottom: 8px;
+            font-size: 0.85rem; font-weight: 500;
+            line-height: 1.5; margin-bottom: 16px;
+            color: rgba(255,255,255,0.9);
+            max-width: 320px;
         }
         .hero-desc {
-            font-size: 0.85rem; opacity: 0.8; margin-bottom: 20px;
+            font-size: 0.8rem; opacity: 0.7; margin-bottom: 20px;
         }
 
         /* Buttons */
         .btn-gold {
             background: var(--accent); color: #000; border: none;
-            border-radius: 40px; padding: 14px 32px;
+            border-radius: 40px; padding: 14px 28px;
             font-size: 0.9rem; font-weight: 600; cursor: pointer;
             font-family: 'Inter', sans-serif;
             transition: all 0.2s ease;
@@ -143,8 +140,8 @@
             background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);
             z-index: 2;
         }
-        .small-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
-        .small-card p { font-size: 0.75rem; color: var(--text-secondary); }
+        .small-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; }
+        .small-card p { font-size: 0.7rem; color: var(--text-secondary); }
 
         /* Full Card */
         .full-card {
@@ -186,7 +183,6 @@
             gap: 14px;
         }
 
-        /* Liquid Glass Icon */
         .liquid-glass {
             position: relative;
             width: 72px;
@@ -213,7 +209,6 @@
         }
         .liquid-glass:active { transform: scale(0.95); }
 
-        /* диагональный глянец */
         .liquid-glass::before {
             content: '';
             position: absolute; inset: 0;
@@ -226,7 +221,6 @@
             z-index: 3;
         }
 
-        /* картинка внутри стекла */
         .liquid-glass img {
             position: absolute; inset: 0;
             width: 100%; height: 100%;
@@ -247,91 +241,6 @@
             color: var(--text-secondary);
         }
 
-        /* Course Page */
-        .course-page { display: none; }
-        .course-page.active { display: block; }
-        .home-page.active { display: block; }
-
-        .course-header {
-            display: flex; gap: 16px;
-            margin-bottom: 24px; align-items: center;
-        }
-        .course-cover {
-            width: 120px; height: 120px;
-            border-radius: 16px;
-            background-size: cover; background-position: center;
-            flex-shrink: 0;
-        }
-        .course-info h1 {
-            font-size: 1.8rem; font-weight: 700;
-            color: var(--accent); margin-bottom: 8px;
-        }
-        .course-full-title {
-            font-size: 0.9rem; color: var(--text-secondary);
-            margin-bottom: 12px;
-        }
-        .price-block { display: flex; align-items: center; gap: 12px; }
-        .current-price {
-            font-size: 1.5rem; font-weight: 700; color: var(--accent);
-        }
-        .old-price {
-            font-size: 1rem; color: var(--text-secondary);
-            text-decoration: line-through;
-        }
-        .discount-badge {
-            background: var(--accent); color: #000;
-            padding: 4px 8px; border-radius: 20px;
-            font-size: 0.75rem; font-weight: 700;
-        }
-
-        .btn-buy { width: 100%; margin-bottom: 24px; }
-
-        .course-desc {
-            color: var(--text-secondary); line-height: 1.6;
-            margin-bottom: 24px; font-size: 0.9rem;
-        }
-
-        .includes-card { padding: 20px; margin-bottom: 24px; }
-        .includes-card h3 {
-            color: var(--accent); margin-bottom: 16px; font-size: 1.1rem;
-        }
-        .checklist { list-style: none; }
-        .checklist li {
-            padding: 8px 0; padding-left: 28px;
-            position: relative; color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-        .checklist li:before {
-            content: "✓"; position: absolute; left: 0;
-            color: var(--accent); font-weight: 700;
-        }
-
-        .program-section h2 {
-            font-size: 1.3rem; font-weight: 700;
-            margin-bottom: 16px; padding-left: 16px;
-            border-left: 4px solid var(--accent);
-        }
-        .module-item {
-            background: var(--bg-card);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 16px; margin-bottom: 12px;
-            display: flex; align-items: center; gap: 16px;
-            cursor: pointer; transition: all 0.3s ease;
-        }
-        .module-item:active { transform: scale(0.98); }
-        .module-number {
-            width: 36px; height: 36px; border-radius: 50%;
-            background: var(--accent); color: #000;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; flex-shrink: 0;
-        }
-        .module-content { flex: 1; }
-        .module-content h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
-        .module-content p { font-size: 0.8rem; color: var(--text-secondary); }
-        .arrow { color: var(--accent); font-size: 1.5rem; }
-
         /* Animations */
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(30px); }
@@ -350,23 +259,20 @@
         <div class="particle"></div><div class="particle"></div>
     </div>
 
-    <!-- Header -->
+    <!-- Header (без кнопки назад) -->
     <header class="app-header">
-        <button class="back-btn" id="backBtn" style="display:none;">← Назад</button>
-        <div class="logo">VIG<span>+</span></div>
-        <div style="width:60px;"></div>
+        <div class="logo">VOICE INSIDE <span>GALAXY</span></div>
     </header>
 
     <!-- Home Page -->
-    <main class="content home-page active" id="homePage">
+    <main class="content" id="homePage">
         <!-- Hero Card (VIG+ Subscription) -->
         <section class="card hero-card reveal" id="heroCard">
             <div class="card-bg" id="heroBg"></div>
             <div class="card-overlay">
                 <h1 class="hero-title">VIG+</h1>
-                <p class="hero-subtitle">ЗАКРЫТЫЙ ЧАТ<br>ДЛЯ МУЗЫКАНТОВ</p>
-                <p class="hero-desc">От идеи до готового трека в одном курсе</p>
-                <button class="btn-gold">Узнать больше →</button>
+                <p class="hero-subtitle">Закрытый канал с обучением по сведению и написанию музыки</p>
+                <button class="btn-gold" id="heroBtn">Узнать больше</button>
             </div>
         </section>
 
@@ -375,15 +281,15 @@
             <div class="card small-card reveal" id="abletonCard">
                 <div class="card-bg" id="abletonBg"></div>
                 <div class="card-content">
-                    <h3>Ableton Live</h3>
+                    <h3>Ableton Live с нуля</h3>
                     <p>Полный курс по Ableton Live</p>
                 </div>
             </div>
             <div class="card small-card reveal" id="masteringCard">
                 <div class="card-bg" id="masteringBg"></div>
                 <div class="card-content">
-                    <h3>Мастеринг</h3>
-                    <p>Профессиональная обработка звука</p>
+                    <h3>Мастеринг: громкий и плотный микс</h3>
+                    <p>Мини-курс по мастерингу</p>
                 </div>
             </div>
         </section>
@@ -415,38 +321,6 @@
         </section>
     </main>
 
-    <!-- Course Page -->
-    <main class="content course-page" id="coursePage">
-        <section class="course-header reveal">
-            <div class="course-cover" id="courseCover"></div>
-            <div class="course-info">
-                <h1 id="courseTitle">VIG+</h1>
-                <p class="course-full-title" id="courseSubtitle">Закрытый чат для музыкантов</p>
-                <div class="price-block">
-                    <span class="current-price" id="coursePrice">9 990 ₽</span>
-                    <span class="old-price" id="courseOldPrice">14 990 ₽</span>
-                    <span class="discount-badge" id="courseDiscount">-33%</span>
-                </div>
-            </div>
-        </section>
-
-        <button class="btn-gold btn-buy" id="buyBtn">Купить →</button>
-
-        <p class="course-desc" id="courseDesc">
-            Комплексный курс, который проведёт вас от первых шагов до профессионального уровня в создании музыки.
-        </p>
-
-        <section class="card includes-card reveal" id="includesSection">
-            <h3>Что входит:</h3>
-            <ul class="checklist" id="includesList"></ul>
-        </section>
-
-        <section class="program-section reveal" id="programSection">
-            <h2>Программа курса:</h2>
-            <div class="module-list" id="moduleList"></div>
-        </section>
-    </main>
-
     <script src="links.js"></script>
     <script src="data.js"></script>
     
@@ -456,111 +330,35 @@
             Telegram.WebApp.expand();
         }
 
-        const homePage = document.getElementById('homePage');
-        const coursePage = document.getElementById('coursePage');
-        const backBtn = document.getElementById('backBtn');
-
         function initHomePage() {
             const vig = PRODUCTS.find(p => p.id === 'vig-subscription');
             const ableton = PRODUCTS.find(p => p.id === 'ableton-live');
             const mastering = PRODUCTS.find(p => p.id === 'mastering');
             const citypop = PRODUCTS.find(p => p.id === 'city-pop-drum-kit');
 
+            // Hero card → переход на course.html
             document.getElementById('heroBg').style.backgroundImage = `url('${vig.cover}')`;
-            document.getElementById('heroCard').onclick = () => openCoursePage(vig);
-
-            document.getElementById('abletonBg').style.backgroundImage = `url('${ableton.cover}')`;
-            document.getElementById('abletonCard').onclick = () => openCoursePage(ableton);
-
-            document.getElementById('masteringBg').style.backgroundImage = `url('${mastering.cover}')`;
-            document.getElementById('masteringCard').onclick = () => openCoursePage(mastering);
-
-            document.getElementById('citypopBg').style.backgroundImage = `url('${citypop.cover}')`;
-            document.getElementById('citypopCard').onclick = () => openCoursePage(citypop);
-
-            // VIG Labs — неактивна (soon)
-            // Если захочешь сделать кликабельной — раскомментируй:
-            // document.querySelector('.liquid-glass').onclick = () => { /* показать заглушку */ };
-        }
-
-        function openCoursePage(product) {
-            if (product.soon) return; // VIG Labs пока не открывается
-
-            homePage.classList.remove('active');
-            coursePage.classList.add('active');
-            backBtn.style.display = 'block';
-
-            document.getElementById('courseCover').style.backgroundImage = `url('${product.cover}')`;
-            document.getElementById('courseTitle').textContent = product.name;
-            document.getElementById('courseSubtitle').textContent = product.shortDesc;
-            document.getElementById('coursePrice').textContent = `${product.price.toLocaleString()} ₽`;
-            
-            if (product.oldPrice) {
-                document.getElementById('courseOldPrice').textContent = `${product.oldPrice.toLocaleString()} ₽`;
-                document.getElementById('courseOldPrice').style.display = 'inline';
-                document.getElementById('courseDiscount').textContent = `-${product.discount}%`;
-                document.getElementById('courseDiscount').style.display = 'inline';
-            } else {
-                document.getElementById('courseOldPrice').style.display = 'none';
-                document.getElementById('courseDiscount').style.display = 'none';
-            }
-
-            const descText = product.fullDesc || product.shortDesc;
-            document.getElementById('courseDesc').textContent = descText;
-
-            const includesSection = document.getElementById('includesSection');
-            const includesList = document.getElementById('includesList');
-            let includesHtml = '';
-            
-            if (product.includes && product.includes.length > 0) {
-                includesHtml += product.includes.map(item => `<li>${item}</li>`).join('');
-            }
-            if (product.details && product.details.length > 0) {
-                includesHtml += product.details.map(d => `<li>${d}</li>`).join('');
-            }
-
-            if (includesHtml) {
-                includesList.innerHTML = includesHtml;
-                includesSection.style.display = 'block';
-            } else {
-                includesSection.style.display = 'none';
-            }
-
-            const programSection = document.getElementById('programSection');
-            const moduleList = document.getElementById('moduleList');
-            if (product.modules && product.modules.length > 0) {
-                moduleList.innerHTML = product.modules.map((mod, idx) => `
-                    <div class="module-item">
-                        <div class="module-number">${idx + 1}</div>
-                        <div class="module-content">
-                            <h4>${mod.name}</h4>
-                            <p>${mod.desc}</p>
-                        </div>
-                        <span class="arrow">›</span>
-                    </div>
-                `).join('');
-                programSection.style.display = 'block';
-            } else {
-                programSection.style.display = 'none';
-            }
-
-            document.getElementById('buyBtn').onclick = () => {
-                const link = LINKS[product.linkKey];
-                if (link) window.open(link, '_blank');
+            document.getElementById('heroCard').onclick = () => {
+                window.location.href = `course.html?id=${vig.id}`;
             };
 
-            document.querySelectorAll('.course-page .reveal').forEach((el, i) => {
-                el.style.animationDelay = `${i * 0.1}s`;
-            });
+            // Small cards
+            document.getElementById('abletonBg').style.backgroundImage = `url('${ableton.cover}')`;
+            document.getElementById('abletonCard').onclick = () => {
+                window.location.href = `course.html?id=${ableton.id}`;
+            };
 
-            window.scrollTo(0, 0);
+            document.getElementById('masteringBg').style.backgroundImage = `url('${mastering.cover}')`;
+            document.getElementById('masteringCard').onclick = () => {
+                window.location.href = `course.html?id=${mastering.id}`;
+            };
+
+            // Full card
+            document.getElementById('citypopBg').style.backgroundImage = `url('${citypop.cover}')`;
+            document.getElementById('citypopCard').onclick = () => {
+                window.location.href = `course.html?id=${citypop.id}`;
+            };
         }
-
-        backBtn.onclick = () => {
-            coursePage.classList.remove('active');
-            homePage.classList.add('active');
-            backBtn.style.display = 'none';
-        };
 
         initHomePage();
     </script>
