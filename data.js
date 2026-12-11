@@ -6,8 +6,8 @@ const PRODUCTS = [
     price: 9990,
     oldPrice: 14990,
     discount: 33,
-    cover: 'img/VIG+.png',
-    shortDesc: 'Полный курс по созданию музыки',
+    cover: 'img/plus.png',
+    shortDesc: 'Закрытый чат для музыкантов',
     fullDesc: 'Комплексный курс, который проведёт вас от первых шагов до профессионального уровня в создании музыки.',
     includes: [
       '5+ часов видео',
@@ -27,7 +27,7 @@ const PRODUCTS = [
     name: 'City Pop Drum Kit',
     type: 'drumkit',
     price: 990,
-    cover: 'img/citypop.png',
+    cover: 'img/ECF421F2-B16A-4B8D-9CF9-7111EEF88FF2.jpeg',
     shortDesc: 'Библиотека ударных в стиле City Pop',
     fullDesc: 'Мы собрали универсальный набор ударных, который не ограничивается одним жанром. Звуки отлично ложатся в Pop, Synth-Pop, Synthwave, Funk, Indie и даже Rap.',
     details: [
@@ -48,8 +48,8 @@ const PRODUCTS = [
     name: 'Ableton Live',
     type: 'course',
     price: 4990,
-    cover: 'img/AL.png',
-    shortDesc: 'Базовый и продвинутый курс',
+    cover: 'img/AL2.png',
+    shortDesc: 'Полный курс по Ableton Live',
     linkKey: 'abletonCourse'
   },
   {
@@ -57,8 +57,17 @@ const PRODUCTS = [
     name: 'Мастеринг',
     type: 'course',
     price: 990,
-    cover: 'img/m2.png',
+    cover: 'img/m1.png',
     shortDesc: 'Профессиональная обработка звука',
     linkKey: 'masteringCourse'
+  },
+  {
+    id: 'vig-labs',
+    name: 'VIG Labs',
+    type: 'labs',
+    soon: true,
+    cover: 'img/Lab.png',
+    shortDesc: 'Экспериментальные звуки и пресеты',
+    linkKey: null
   }
 ];
