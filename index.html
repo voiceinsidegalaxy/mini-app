@@ -85,17 +85,9 @@
             z-index: 1;
         }
 
-        /* VIG+ — золотисто-тёмный (брендовый) */
+        /* VIG+ — тёмно-бордовый, без пятен */
         .bg-vig {
-            background: linear-gradient(135deg, #1a1500 0%, #2a2000 40%, #0f0f0f 100%);
-        }
-        .bg-vig::after {
-            content: '';
-            position: absolute;
-            top: -20%; right: -10%;
-            width: 50%; height: 50%;
-            background: radial-gradient(circle, rgba(255, 204, 0, 0.25) 0%, transparent 70%);
-            border-radius: 50%;
+            background: linear-gradient(135deg, #1a0a0a 0%, #2d1015 40%, #1a0f14 100%);
         }
 
         /* Ableton Live — сине-фиолетовый */
@@ -111,17 +103,15 @@
             border-radius: 50%;
         }
 
-        /* Мастеринг — тёмно-бирюзовый, без круга */
+        /* Мастеринг — тёмно-бирюзовый */
         .bg-mastering {
             background: linear-gradient(135deg, #0a1a1a 0%, #1a3a3a 40%, #0f2a2a 100%);
         }
-        .bg-mastering::after { display: none; }
 
-        /* City Pop — розово-фиолетовый synthwave, без круга */
+        /* City Pop — розово-фиолетовый synthwave */
         .bg-citypop {
             background: linear-gradient(135deg, #2e0f2e 0%, #4e1b3a 40%, #3a1b4e 100%);
         }
-        .bg-citypop::after { display: none; }
 
         /* Плашка с текстом */
         .card-content {
@@ -145,7 +135,6 @@
         .card h3 { 
             font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; color: #fff; 
         }
-        .card h3 .accent { color: var(--accent); }
         .card p { 
             font-size: 0.8rem; color: rgba(255,255,255,0.8); margin-bottom: 12px; line-height: 1.3; 
         }
@@ -301,7 +290,7 @@
         <section class="card reveal" id="vigCard">
             <div class="card-bg bg-vig"></div>
             <div class="card-content">
-                <h3>VIG<span class="accent">+</span></h3>
+                <h3>VIG<span style="color: var(--accent);">+</span></h3>
                 <p>Закрытый канал с обучением по сведению и написанию музыки</p>
                 <button class="card-btn">Узнать больше</button>
             </div>
@@ -311,8 +300,8 @@
         <section class="card reveal" id="abletonCard">
             <div class="card-bg bg-ableton"></div>
             <div class="card-content">
-                <h3>Ableton Live <span class="accent">с нуля</span></h3>
-                <p>Полный курс по Ableton Live</p>
+                <h3>Ableton Live с нуля</h3>
+                <p>Сделай свой первый трек</p>
                 <button class="card-btn">Узнать больше</button>
             </div>
         </section>
@@ -321,7 +310,7 @@
         <section class="card reveal" id="masteringCard">
             <div class="card-bg bg-mastering"></div>
             <div class="card-content">
-                <h3>Громкий и плотный <span class="accent">микс</span></h3>
+                <h3>Громкий и плотный микс</h3>
                 <p>Мини-курс по мастерингу</p>
                 <button class="card-btn">Узнать больше</button>
             </div>
@@ -331,7 +320,7 @@
         <section class="card reveal" id="citypopCard">
             <div class="card-bg bg-citypop"></div>
             <div class="card-content">
-                <h3>City Pop <span class="accent">Drum Kit</span></h3>
+                <h3>City Pop Drum Kit</h3>
                 <p>Библиотека ударных в стиле City Pop</p>
                 <button class="card-btn">Узнать больше</button>
             </div>
