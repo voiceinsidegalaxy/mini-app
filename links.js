@@ -6,7 +6,7 @@ const LINKS = {
   cityPopDrumKit: 'https://t.me/tribute/app?startapp=pNA1',
   
   // Курсы
-  abletonCourse: 'https://tribute.ru/your-ableton-link',
+  abletonCourse: 'https://t.me/tribute/app?startapp=pNFO',
   masteringCourse: 'https://t.me/tribute/app?startapp=pNFb',
   
   // Все каналы (иконка внизу главной)
