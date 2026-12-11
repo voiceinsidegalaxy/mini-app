@@ -1,6 +1,6 @@
 const LINKS = {
   // Подписка VIG+ (кнопка "Купить" на странице продукта)
-  vigSubscription: 'https://tribute.ru/your-vig-subscription-link',
+  vigSubscription: 'https://t.me/tribute/app?startapp=s1fPM',
   
   // City Pop Drum Kit
   cityPopDrumKit: 'https://t.me/tribute/app?startapp=pNA1',
