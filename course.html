@@ -238,7 +238,7 @@
             font-size: 0.9rem;
         }
 
-        /* Блок "Что входит" */
+        /* Блок "Что входит" — БЕЗ ТОЧЕК, КАЖДЫЙ ПУНКТ С НОВОЙ СТРОКИ */
         .includes-card {
             background: var(--bg-card);
             backdrop-filter: blur(20px);
@@ -253,31 +253,33 @@
             font-size: 1.2rem;
         }
         .included-list {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 10px;
             list-style: none;
-        }
-        @media (min-width: 600px) {
-            .included-list { grid-template-columns: repeat(2, 1fr); }
+            margin: 0;
+            padding: 0;
         }
         .included-list li {
-            padding-left: 24px;
+            padding: 6px 0 6px 28px;
             position: relative;
             color: #a0a0a0;
             font-size: 0.9rem;
             line-height: 1.5;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .included-list li:last-child {
+            border-bottom: none;
         }
         .included-list li:before {
             content: "+";
             color: var(--accent);
             position: absolute;
             left: 0;
+            top: 6px;
             font-weight: 700;
             font-size: 1.1rem;
+            line-height: 1;
         }
 
-        /* Программа курса */
+        /* Программа курса — БЕЗ ТОЧЕК, КАЖДЫЙ УРОК С НОВОЙ СТРОКИ */
         .program-section h2 {
             font-size: 1.2rem;
             font-weight: 700;
@@ -304,23 +306,31 @@
             color: var(--text-secondary);
             margin-bottom: 12px;
         }
-        .lesson-list { list-style: none; }
+        .lesson-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
         .lesson-list li {
             color: #a0a0a0;
-            padding: 6px 0;
-            padding-left: 20px;
+            padding: 6px 0 6px 20px;
             position: relative;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
             font-size: 0.9rem;
             line-height: 1.4;
         }
-        .lesson-list li:last-child { border-bottom: none; }
+        .lesson-list li:last-child {
+            border-bottom: none;
+        }
         .lesson-list li:before {
             content: "+";
             color: var(--accent);
             position: absolute;
             left: 0;
+            top: 6px;
             font-weight: 700;
+            font-size: 1rem;
+            line-height: 1;
         }
 
         /* Анимации */
@@ -435,7 +445,7 @@
             // Градиентный фон
             const bgClass = bgClassMap[product.id] || 'bg-ableton';
 
-            // Список "Что входит"
+            // Список "Что входит" — без точек, каждый пункт с новой строки
             let includesHtml = '';
             if (product.includes && product.includes.length > 0) {
                 includesHtml += product.includes.map(item => `<li>${item}</li>`).join('');
@@ -454,7 +464,7 @@
                 `;
             }
 
-            // Программа курса
+            // Программа курса — без точек, каждый урок с новой строки
             let programSection = '';
             if (product.modules && product.modules.length > 0) {
                 const modulesHtml = product.modules.map(mod => {
