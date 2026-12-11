@@ -3,7 +3,7 @@ const LINKS = {
   vigSubscription: 'https://tribute.ru/your-vig-subscription-link',
   
   // City Pop Drum Kit
-  cityPopDrumKit: 'https://web.tribute.tg/p/NA1',
+  cityPopDrumKit: 'https://t.me/tribute/app?startapp=pNA1',
   
   // Курсы
   abletonCourse: 'https://tribute.ru/your-ableton-link',
