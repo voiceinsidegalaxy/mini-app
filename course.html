@@ -67,77 +67,109 @@
 
         /* Course Header */
         .course-header {
-            display: flex; gap: 16px;
-            margin-bottom: 24px; align-items: center;
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            align-items: flex-start;
         }
         .course-cover {
-            width: 120px; height: 120px;
+            width: 120px;
+            height: 120px;
             border-radius: 16px;
-            background-size: cover; background-position: center;
+            background-size: cover;
+            background-position: center;
             flex-shrink: 0;
         }
+        .course-info { flex: 1; }
         .course-info h1 {
-            font-size: 1.6rem; font-weight: 700;
-            color: var(--accent); margin-bottom: 6px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
             line-height: 1.3;
         }
         .course-full-title {
-            font-size: 0.85rem; color: var(--text-secondary);
-            margin-bottom: 12px; line-height: 1.4;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.4;
         }
-        .price-block { display: flex; align-items: center; gap: 10px; }
+        .price-block { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .current-price {
-            font-size: 1.4rem; font-weight: 700; color: var(--accent);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent);
         }
         .old-price {
-            font-size: 0.95rem; color: var(--text-secondary);
+            font-size: 0.95rem;
+            color: var(--text-secondary);
             text-decoration: line-through;
         }
         .discount-badge {
-            background: var(--accent); color: #000;
-            padding: 3px 8px; border-radius: 20px;
-            font-size: 0.7rem; font-weight: 700;
+            background: var(--accent);
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
         }
 
+        /* Кнопка Купить (без стрелки) */
         .btn-buy {
-            width: 100%; margin-bottom: 24px;
-            background: var(--accent); color: #000; border: none;
-            border-radius: 40px; padding: 16px 32px;
-            font-size: 1rem; font-weight: 700; cursor: pointer;
+            width: 100%;
+            margin-bottom: 24px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 40px;
+            padding: 16px 32px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
             font-family: 'Inter', sans-serif;
             box-shadow: 0 4px 15px rgba(255,204,0,0.3);
+            transition: all 0.2s ease;
         }
         .btn-buy:active { transform: scale(0.97); }
 
+        /* Описание */
         .course-desc {
-            color: var(--text-secondary); line-height: 1.6;
-            margin-bottom: 24px; font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
         }
 
+        /* Блок "Что входит" */
         .includes-card {
             background: var(--bg-card);
             backdrop-filter: blur(20px);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 20px; margin-bottom: 24px;
+            padding: 20px;
+            margin-bottom: 24px;
         }
         .includes-card h3 {
-            color: var(--accent); margin-bottom: 16px; font-size: 1.1rem;
+            color: var(--accent);
+            margin-bottom: 16px;
+            font-size: 1.1rem;
         }
-        .checklist { list-style: none; }
+        .checklist {
+            list-style: none;
+        }
         .checklist li {
-            padding: 8px 0; padding-left: 28px;
-            position: relative; color: var(--text-secondary);
+            padding: 6px 0;
+            color: #e8e8e8;
             font-size: 0.9rem;
-        }
-        .checklist li:before {
-            content: "✓"; position: absolute; left: 0;
-            color: var(--accent); font-weight: 700;
+            line-height: 1.5;
         }
 
+        /* Программа курса */
         .program-section h2 {
-            font-size: 1.2rem; font-weight: 700;
-            margin-bottom: 16px; padding-left: 16px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding-left: 16px;
             border-left: 4px solid var(--accent);
         }
         .module-item {
@@ -145,19 +177,31 @@
             backdrop-filter: blur(20px);
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
-            padding: 16px; margin-bottom: 12px;
-            display: flex; align-items: center; gap: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
         }
-        .module-number {
-            width: 36px; height: 36px; border-radius: 50%;
-            background: var(--accent); color: #000;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; flex-shrink: 0; font-size: 0.9rem;
+        .module-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 4px;
         }
-        .module-content { flex: 1; }
-        .module-content h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 3px; }
-        .module-content p { font-size: 0.78rem; color: var(--text-secondary); }
+        .module-duration {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+        .lesson-list {
+            list-style: none;
+        }
+        .lesson-list li {
+            padding: 4px 0;
+            color: #e8e8e8;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
 
+        /* Анимации */
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(30px); }
             to { opacity: 1; transform: translateY(0); }
@@ -165,6 +209,13 @@
         .reveal {
             animation: fadeInUp 0.6s ease forwards;
             opacity: 0;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 60px 0;
+            color: var(--text-secondary);
         }
     </style>
 </head>
@@ -182,7 +233,7 @@
 
     <!-- Course Page Content -->
     <main class="content" id="courseContent">
-        <div class="loading" style="text-align:center;padding:60px 0;color:#888;">Загрузка...</div>
+        <div class="loading">Загрузка...</div>
     </main>
 
     <script src="links.js"></script>
@@ -201,11 +252,20 @@
             const container = document.getElementById('courseContent');
 
             if (!product) {
-                container.innerHTML = '<div style="text-align:center;padding:60px 0;color:#888;">Продукт не найден</div>';
+                container.innerHTML = '<div class="loading">Продукт не найден</div>';
                 return;
             }
 
-            let priceHtml = `<span class="current-price">${product.price.toLocaleString()} ₽</span>`;
+            // Название: используем shortName если есть (для Мастеринга), иначе name
+            const displayName = product.shortName || product.name;
+
+            // Цена: используем priceLabel если есть (для VIG+), иначе обычное форматирование
+            let priceHtml = '';
+            if (product.priceLabel) {
+                priceHtml = `<span class="current-price">${product.priceLabel}</span>`;
+            } else {
+                priceHtml = `<span class="current-price">${product.price.toLocaleString()} ₽</span>`;
+            }
             if (product.oldPrice) {
                 priceHtml += `
                     <span class="old-price">${product.oldPrice.toLocaleString()} ₽</span>
@@ -213,6 +273,7 @@
                 `;
             }
 
+            // Список "Что входит" (без точек, каждый пункт с новой строки)
             let includesHtml = '';
             if (product.includes && product.includes.length > 0) {
                 includesHtml += product.includes.map(item => `<li>${item}</li>`).join('');
@@ -231,17 +292,19 @@
                 `;
             }
 
+            // Программа курса (модули + уроки без точек)
             let programSection = '';
             if (product.modules && product.modules.length > 0) {
-                const modulesHtml = product.modules.map((mod, idx) => `
-                    <div class="module-item">
-                        <div class="module-number">${idx + 1}</div>
-                        <div class="module-content">
-                            <h4>${mod.name}</h4>
-                            <p>${mod.desc}</p>
+                const modulesHtml = product.modules.map(mod => {
+                    const lessonsHtml = mod.lessons.map(lesson => `<li>${lesson}</li>`).join('');
+                    return `
+                        <div class="module-item">
+                            <div class="module-name">${mod.name}</div>
+                            <div class="module-duration">${mod.duration}</div>
+                            <ul class="lesson-list">${lessonsHtml}</ul>
                         </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
                 programSection = `
                     <section class="program-section reveal">
                         <h2>Программа курса:</h2>
@@ -256,13 +319,13 @@
                 <section class="course-header reveal">
                     <div class="course-cover" style="background-image:url('${product.cover}')"></div>
                     <div class="course-info">
-                        <h1>${product.name}</h1>
+                        <h1>${displayName}</h1>
                         <p class="course-full-title">${product.shortDesc}</p>
                         <div class="price-block">${priceHtml}</div>
                     </div>
                 </section>
 
-                <button class="btn-buy" id="buyBtn">Купить →</button>
+                <button class="btn-buy" id="buyBtn">Купить</button>
 
                 <p class="course-desc reveal">${descText}</p>
 
@@ -276,7 +339,7 @@
                 if (link) window.open(link, '_blank');
             };
 
-            // Анимация
+            // Анимация появления
             document.querySelectorAll('.reveal').forEach((el, i) => {
                 el.style.animationDelay = `${i * 0.1}s`;
             });
