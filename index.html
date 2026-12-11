@@ -78,23 +78,23 @@
         }
         .card:active { transform: scale(0.98); }
 
-        /* Градиентные фоны вместо обложек */
+        /* Градиентные фоны */
         .card-bg {
             width: 100%; height: 100%;
             position: absolute; top: 0; left: 0;
             z-index: 1;
         }
 
-        /* VIG+ — фиолетово-синий (Ableton style) */
+        /* VIG+ — золотисто-тёмный (брендовый) */
         .bg-vig {
-            background: linear-gradient(135deg, #1a0f2e 0%, #2d1b4e 40%, #1e3a5f 100%);
+            background: linear-gradient(135deg, #1a1500 0%, #2a2000 40%, #0f0f0f 100%);
         }
         .bg-vig::after {
             content: '';
             position: absolute;
-            top: -30%; right: -20%;
-            width: 60%; height: 60%;
-            background: radial-gradient(circle, rgba(138, 43, 226, 0.3) 0%, transparent 70%);
+            top: -20%; right: -10%;
+            width: 50%; height: 50%;
+            background: radial-gradient(circle, rgba(255, 204, 0, 0.25) 0%, transparent 70%);
             border-radius: 50%;
         }
 
@@ -111,31 +111,17 @@
             border-radius: 50%;
         }
 
-        /* Мастеринг — тёмно-бирюзовый */
+        /* Мастеринг — тёмно-бирюзовый, без круга */
         .bg-mastering {
             background: linear-gradient(135deg, #0a1a1a 0%, #1a3a3a 40%, #0f2a2a 100%);
         }
-        .bg-mastering::after {
-            content: '';
-            position: absolute;
-            top: 20%; right: 10%;
-            width: 40%; height: 40%;
-            background: radial-gradient(circle, rgba(0, 200, 150, 0.2) 0%, transparent 70%);
-            border-radius: 50%;
-        }
+        .bg-mastering::after { display: none; }
 
-        /* City Pop — розово-фиолетовый synthwave */
+        /* City Pop — розово-фиолетовый synthwave, без круга */
         .bg-citypop {
             background: linear-gradient(135deg, #2e0f2e 0%, #4e1b3a 40%, #3a1b4e 100%);
         }
-        .bg-citypop::after {
-            content: '';
-            position: absolute;
-            top: 10%; left: 20%;
-            width: 45%; height: 45%;
-            background: radial-gradient(circle, rgba(255, 100, 150, 0.2) 0%, transparent 70%);
-            border-radius: 50%;
-        }
+        .bg-citypop::after { display: none; }
 
         /* Плашка с текстом */
         .card-content {
@@ -159,6 +145,7 @@
         .card h3 { 
             font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; color: #fff; 
         }
+        .card h3 .accent { color: var(--accent); }
         .card p { 
             font-size: 0.8rem; color: rgba(255,255,255,0.8); margin-bottom: 12px; line-height: 1.3; 
         }
@@ -314,7 +301,7 @@
         <section class="card reveal" id="vigCard">
             <div class="card-bg bg-vig"></div>
             <div class="card-content">
-                <h3>VIG<span style="color: var(--accent);">+</span></h3>
+                <h3>VIG<span class="accent">+</span></h3>
                 <p>Закрытый канал с обучением по сведению и написанию музыки</p>
                 <button class="card-btn">Узнать больше</button>
             </div>
@@ -324,7 +311,7 @@
         <section class="card reveal" id="abletonCard">
             <div class="card-bg bg-ableton"></div>
             <div class="card-content">
-                <h3>Ableton Live с нуля</h3>
+                <h3>Ableton Live <span class="accent">с нуля</span></h3>
                 <p>Полный курс по Ableton Live</p>
                 <button class="card-btn">Узнать больше</button>
             </div>
@@ -334,7 +321,7 @@
         <section class="card reveal" id="masteringCard">
             <div class="card-bg bg-mastering"></div>
             <div class="card-content">
-                <h3>Громкий и плотный микс</h3>
+                <h3>Громкий и плотный <span class="accent">микс</span></h3>
                 <p>Мини-курс по мастерингу</p>
                 <button class="card-btn">Узнать больше</button>
             </div>
@@ -344,7 +331,7 @@
         <section class="card reveal" id="citypopCard">
             <div class="card-bg bg-citypop"></div>
             <div class="card-content">
-                <h3>City Pop Drum Kit</h3>
+                <h3>City Pop <span class="accent">Drum Kit</span></h3>
                 <p>Библиотека ударных в стиле City Pop</p>
                 <button class="card-btn">Узнать больше</button>
             </div>
