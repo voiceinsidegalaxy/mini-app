@@ -84,20 +84,26 @@
             width: 100%; height: 100%;
             background-size: cover; background-position: center;
             position: absolute; top: 0; left: 0;
+            filter: brightness(0.55) contrast(1.15); /* Затемнение и контраст для читаемости */
         }
 
         .card-content {
             position: absolute; bottom: 0; left: 0; right: 0;
-            padding: 20px;
-            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
+            padding: 24px 20px;
+            /* Усиленный градиент + блюр для идеальной читаемости */
+            background: linear-gradient(to top, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.85) 50%, rgba(0,0,0,0.3) 80%, transparent 100%);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
             z-index: 2;
         }
 
         .card h3 { 
-            font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; color: #fff; 
+            font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; color: #fff; 
+            text-shadow: 0 2px 8px rgba(0,0,0,0.6);
         }
         .card p { 
-            font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.4; 
+            font-size: 0.85rem; color: #d0d0d0; margin-bottom: 16px; line-height: 1.4; 
+            text-shadow: 0 1px 4px rgba(0,0,0,0.6);
         }
 
         /* Кнопка внутри карточки */
@@ -203,6 +209,26 @@
             color: var(--text-secondary);
         }
 
+        /* Компактная кнопка "Все каналы" внизу */
+        .all-channels-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 40px;
+            padding: 12px 0;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            text-decoration: none;
+        }
+        .all-channels-link:hover { color: var(--accent); }
+        .all-channels-link svg {
+            width: 16px; height: 16px; stroke: currentColor;
+        }
+
         /* Animations */
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(30px); }
@@ -232,7 +258,7 @@
         <section class="card reveal" id="vigCard">
             <div class="card-bg" id="vigBg"></div>
             <div class="card-content">
-                <h3>VIG+</h3>
+                <h3>VIG<span style="color: var(--accent);">+</span></h3>
                 <p>Закрытый канал с обучением по сведению и написанию музыки</p>
                 <button class="card-btn">Узнать больше</button>
             </div>
@@ -252,7 +278,7 @@
         <section class="card reveal" id="masteringCard">
             <div class="card-bg" id="masteringBg"></div>
             <div class="card-content">
-                <h3>Мастеринг: громкий микс</h3>
+                <h3>Громкий и плотный микс</h3>
                 <p>Мини-курс по мастерингу</p>
                 <button class="card-btn">Узнать больше</button>
             </div>
@@ -265,16 +291,6 @@
                 <h3>City Pop Drum Kit</h3>
                 <p>Библиотека ударных в стиле City Pop</p>
                 <button class="card-btn">Узнать больше</button>
-            </div>
-        </section>
-
-        <!-- Все каналы (полноценный блок) -->
-        <section class="card reveal" id="allChannelsCard">
-            <div class="card-bg" id="allChannelsBg"></div>
-            <div class="card-content">
-                <h3>Все каналы</h3>
-                <p>Перейти к списку каналов</p>
-                <button class="card-btn">Открыть</button>
             </div>
         </section>
 
@@ -294,6 +310,16 @@
                 </div>
             </div>
         </section>
+
+        <!-- Все каналы (компактная ссылка внизу) -->
+        <a class="all-channels-link reveal" id="allChannelsLink">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+            <span>Все каналы Voice Inside Galaxy</span>
+        </a>
     </main>
 
     <script src="links.js"></script>
@@ -336,8 +362,7 @@
             };
 
             // Все каналы
-            document.getElementById('allChannelsBg').style.backgroundImage = `url('img/Black and White Minimalist Square Creative Studio Logo.png')`;
-            document.getElementById('allChannelsCard').onclick = () => {
+            document.getElementById('allChannelsLink').onclick = () => {
                 window.open(LINKS.allChannels, '_blank');
             };
         }
