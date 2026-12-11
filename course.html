@@ -57,7 +57,6 @@
             overflow: hidden;
         }
 
-        /* Кнопка Назад */
         .back-btn {
             width: 40px; height: 40px;
             border-radius: 50%;
@@ -68,8 +67,6 @@
             flex-shrink: 0;
             position: relative;
             z-index: 10;
-            
-            /* Скрыта по умолчанию */
             opacity: 0;
             transform: translateX(-20px) scale(0.8);
             transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -80,9 +77,7 @@
             transform: translateX(0) scale(1);
             pointer-events: auto;
         }
-        .back-btn:active {
-            transform: scale(0.9);
-        }
+        .back-btn:active { transform: scale(0.9); }
         .back-btn svg {
             width: 20px; height: 20px;
             stroke: #000;
@@ -92,7 +87,6 @@
             fill: none;
         }
 
-        /* Логотип */
         .logo-wrapper {
             flex: 1;
             display: flex;
@@ -127,18 +121,9 @@
         .logo .short-text span { color: var(--accent); }
         .logo .full-text span { color: var(--accent); }
 
-        /* Активное состояние хедера (страница курса) */
-        .app-header.course-mode .logo {
-            transform: translateX(40px);
-        }
-        .app-header.course-mode .logo .full-text {
-            opacity: 0;
-            transform: translateX(20px);
-        }
-        .app-header.course-mode .logo .short-text {
-            opacity: 1;
-            transform: translate(-50%, -50%);
-        }
+        .app-header.course-mode .logo { transform: translateX(40px); }
+        .app-header.course-mode .logo .full-text { opacity: 0; transform: translateX(20px); }
+        .app-header.course-mode .logo .short-text { opacity: 1; transform: translate(-50%, -50%); }
 
         /* Content */
         .content {
@@ -147,57 +132,74 @@
             z-index: 1;
         }
 
-        /* Course Header с квадратной glass-обложкой */
-        .course-header {
-            margin-bottom: 24px;
-        }
-        .course-cover-card {
-            width: 100%;
-            height: 200px;
+        /* ===== Верхняя секция с градиентом ===== */
+        .course-header-card {
+            border: 1px solid var(--border);
             border-radius: var(--radius);
             overflow: hidden;
+            margin-bottom: 24px;
             position: relative;
-            border: 1px solid rgba(255,255,255,0.1);
+            height: 260px;
         }
-        .course-cover-bg {
-            position: absolute; inset: 0;
-            background-size: cover;
-            background-position: center;
+
+        .course-header-bg {
+            width: 100%; height: 100%;
+            position: absolute; top: 0; left: 0;
+            z-index: 1;
         }
-        .course-cover-glass {
-            position: absolute; inset: 0;
-            background: rgba(20, 20, 20, 0.55);
-            backdrop-filter: blur(16px) saturate(120%);
-            -webkit-backdrop-filter: blur(16px) saturate(120%);
-            border: 1px solid rgba(255,255,255,0.1);
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            padding: 20px;
+
+        /* Градиенты для каждого продукта */
+        .bg-vig { background: linear-gradient(135deg, #1a0a0a 0%, #2d1015 40%, #1a0f14 100%); }
+        .bg-ableton {
+            background: linear-gradient(135deg, #0f1a2e 0%, #1b2d4e 40%, #2e1b4e 100%);
         }
-        .course-cover-card h1 {
-            font-size: 1.3rem;
+        .bg-ableton::after {
+            content: '';
+            position: absolute;
+            bottom: -20%; left: -10%;
+            width: 50%; height: 50%;
+            background: radial-gradient(circle, rgba(30, 100, 200, 0.25) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .bg-mastering { background: linear-gradient(135deg, #0a1a1a 0%, #1a3a3a 40%, #0f2a2a 100%); }
+        .bg-citypop { background: linear-gradient(135deg, #2e0f2e 0%, #4e1b3a 40%, #3a1b4e 100%); }
+
+        /* Плашка с текстом поверх градиента */
+        .course-header-content {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            background: rgba(10, 10, 10, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 16px 18px;
+            z-index: 2;
+        }
+
+        .course-header-content h1 {
+            font-size: 1.25rem;
             font-weight: 700;
             color: #fff;
             margin-bottom: 4px;
             line-height: 1.3;
-            word-wrap: break-word;
-            overflow-wrap: break-word;
         }
-        .course-cover-card .subtitle {
+        .course-header-content .subtitle {
             font-size: 0.8rem;
             color: rgba(255,255,255,0.8);
-            margin-bottom: 12px;
-            line-height: 1.4;
+            margin-bottom: 10px;
+            line-height: 1.3;
         }
         .price-block { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .current-price {
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             font-weight: 700;
             color: var(--accent);
         }
         .old-price {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: rgba(255,255,255,0.5);
             text-decoration: line-through;
         }
@@ -236,7 +238,7 @@
             font-size: 0.9rem;
         }
 
-        /* Блок "Что входит" — стиль как на сайте */
+        /* Блок "Что входит" */
         .includes-card {
             background: var(--bg-card);
             backdrop-filter: blur(20px);
@@ -302,9 +304,7 @@
             color: var(--text-secondary);
             margin-bottom: 12px;
         }
-        .lesson-list {
-            list-style: none;
-        }
+        .lesson-list { list-style: none; }
         .lesson-list li {
             color: #a0a0a0;
             padding: 6px 0;
@@ -380,30 +380,24 @@
         const header = document.getElementById('appHeader');
         const backBtn = document.getElementById('backBtn');
 
-        // Анимация появления хедера в режиме курса
         function activateCourseMode() {
-            // Сначала показываем кнопку назад
-            setTimeout(() => {
-                backBtn.classList.add('visible');
-            }, 100);
-            
-            // Потом анимируем логотип
-            setTimeout(() => {
-                header.classList.add('course-mode');
-            }, 200);
+            setTimeout(() => { backBtn.classList.add('visible'); }, 100);
+            setTimeout(() => { header.classList.add('course-mode'); }, 200);
         }
 
-        // Обработчик кнопки назад
         backBtn.addEventListener('click', () => {
-            // Обратная анимация
             backBtn.classList.remove('visible');
             header.classList.remove('course-mode');
-            
-            // Ждём завершения анимации и возвращаемся
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 500);
+            setTimeout(() => { window.location.href = 'index.html'; }, 500);
         });
+
+        // Маппинг ID продукта на класс градиента
+        const bgClassMap = {
+            'vig-subscription': 'bg-vig',
+            'ableton-live': 'bg-ableton',
+            'mastering': 'bg-mastering',
+            'city-pop-drum-kit': 'bg-citypop'
+        };
 
         function renderCourse() {
             const params = new URLSearchParams(window.location.search);
@@ -437,6 +431,9 @@
                     <span class="discount-badge">-${product.discount}%</span>
                 `;
             }
+
+            // Градиентный фон
+            const bgClass = bgClassMap[product.id] || 'bg-ableton';
 
             // Список "Что входит"
             let includesHtml = '';
@@ -481,14 +478,12 @@
             const descText = product.fullDesc || product.shortDesc;
 
             container.innerHTML = `
-                <section class="course-header reveal">
-                    <div class="course-cover-card">
-                        <div class="course-cover-bg" style="background-image:url('${product.cover}')"></div>
-                        <div class="course-cover-glass">
-                            <h1>${titleHtml}</h1>
-                            <p class="subtitle">${product.shortDesc}</p>
-                            <div class="price-block">${priceHtml}</div>
-                        </div>
+                <section class="course-header-card reveal">
+                    <div class="course-header-bg ${bgClass}"></div>
+                    <div class="course-header-content">
+                        <h1>${titleHtml}</h1>
+                        <p class="subtitle">${product.shortDesc}</p>
+                        <div class="price-block">${priceHtml}</div>
                     </div>
                 </section>
 
@@ -500,18 +495,15 @@
                 ${programSection}
             `;
 
-            // Кнопка купить
             document.getElementById('buyBtn').onclick = () => {
                 const link = LINKS[product.linkKey];
                 if (link) window.open(link, '_blank');
             };
 
-            // Анимация появления контента
             document.querySelectorAll('.reveal').forEach((el, i) => {
                 el.style.animationDelay = `${0.3 + i * 0.1}s`;
             });
 
-            // Запускаем анимацию хедера
             activateCourseMode();
         }
 
