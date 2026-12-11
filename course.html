@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Voice Inside Galaxy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --accent: #FFCC00;
+            --border: #1a1a1a;
+            --bg-card: rgba(10,10,10,0.7);
+            --text-secondary: #888;
+            --radius: 20px;
+            --radius-sm: 14px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background: #000;
+            color: #e8e8e8;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* Частицы */
+        .particles-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none; overflow: hidden;
+        }
+        .particle {
+            position: absolute; background: var(--accent); border-radius: 50%;
+            opacity: 0; animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+        .particle:nth-child(1) { left: 5%; width: 3px; height: 3px; animation-duration: 14s; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 12%; width: 2px; height: 2px; animation-duration: 17s; animation-delay: 1s; }
+        .particle:nth-child(3) { left: 18%; width: 4px; height: 4px; animation-duration: 12s; animation-delay: 3s; }
+        .particle:nth-child(4) { left: 25%; width: 2px; height: 2px; animation-duration: 20s; animation-delay: 0s; }
+        .particle:nth-child(5) { left: 32%; width: 5px; height: 5px; animation-duration: 15s; animation-delay: 2s; }
+
+        /* Header */
+        .app-header {
+            position: fixed; top: 0; left: 0; right: 0; height: 60px;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(20px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 16px; z-index: 100; border-bottom: 1px solid var(--border);
+        }
+        .logo { font-size: 1rem; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+        .logo span { color: var(--accent); }
+
+        /* Content */
+        .content {
+            padding: 80px 16px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Course Header */
+        .course-header {
+            display: flex; gap: 16px;
+            margin-bottom: 24px; align-items: center;
+        }
+        .course-cover {
+            width: 120px; height: 120px;
+            border-radius: 16px;
+            background-size: cover; background-position: center;
+            flex-shrink: 0;
+        }
+        .course-info h1 {
+            font-size: 1.6rem; font-weight: 700;
+            color: var(--accent); margin-bottom: 6px;
+            line-height: 1.3;
+        }
+        .course-full-title {
+            font-size: 0.85rem; color: var(--text-secondary);
+            margin-bottom: 12px; line-height: 1.4;
+        }
+        .price-block { display: flex; align-items: center; gap: 10px; }
+        .current-price {
+            font-size: 1.4rem; font-weight: 700; color: var(--accent);
+        }
+        .old-price {
+            font-size: 0.95rem; color: var(--text-secondary);
+            text-decoration: line-through;
+        }
+        .discount-badge {
+            background: var(--accent); color: #000;
+            padding: 3px 8px; border-radius: 20px;
+            font-size: 0.7rem; font-weight: 700;
+        }
+
+        .btn-buy {
+            width: 100%; margin-bottom: 24px;
+            background: var(--accent); color: #000; border: none;
+            border-radius: 40px; padding: 16px 32px;
+            font-size: 1rem; font-weight: 700; cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 4px 15px rgba(255,204,0,0.3);
+        }
+        .btn-buy:active { transform: scale(0.97); }
+
+        .course-desc {
+            color: var(--text-secondary); line-height: 1.6;
+            margin-bottom: 24px; font-size: 0.9rem;
+        }
+
+        .includes-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px; margin-bottom: 24px;
+        }
+        .includes-card h3 {
+            color: var(--accent); margin-bottom: 16px; font-size: 1.1rem;
+        }
+        .checklist { list-style: none; }
+        .checklist li {
+            padding: 8px 0; padding-left: 28px;
+            position: relative; color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .checklist li:before {
+            content: "✓"; position: absolute; left: 0;
+            color: var(--accent); font-weight: 700;
+        }
+
+        .program-section h2 {
+            font-size: 1.2rem; font-weight: 700;
+            margin-bottom: 16px; padding-left: 16px;
+            border-left: 4px solid var(--accent);
+        }
+        .module-item {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 16px;
+        }
+        .module-number {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: var(--accent); color: #000;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; flex-shrink: 0; font-size: 0.9rem;
+        }
+        .module-content { flex: 1; }
+        .module-content h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 3px; }
+        .module-content p { font-size: 0.78rem; color: var(--text-secondary); }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reveal {
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Частицы -->
+    <div class="particles-bg">
+        <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="logo">VOICE INSIDE <span>GALAXY</span></div>
+    </header>
+
+    <!-- Course Page Content -->
+    <main class="content" id="courseContent">
+        <div class="loading" style="text-align:center;padding:60px 0;color:#888;">Загрузка...</div>
+    </main>
+
+    <script src="links.js"></script>
+    <script src="data.js"></script>
+    
+    <script>
+        if (window.Telegram && Telegram.WebApp) {
+            Telegram.WebApp.ready();
+            Telegram.WebApp.expand();
+        }
+
+        function renderCourse() {
+            const params = new URLSearchParams(window.location.search);
+            const productId = params.get('id');
+            const product = PRODUCTS.find(p => p.id === productId);
+            const container = document.getElementById('courseContent');
+
+            if (!product) {
+                container.innerHTML = '<div style="text-align:center;padding:60px 0;color:#888;">Продукт не найден</div>';
+                return;
+            }
+
+            let priceHtml = `<span class="current-price">${product.price.toLocaleString()} ₽</span>`;
+            if (product.oldPrice) {
+                priceHtml += `
+                    <span class="old-price">${product.oldPrice.toLocaleString()} ₽</span>
+                    <span class="discount-badge">-${product.discount}%</span>
+                `;
+            }
+
+            let includesHtml = '';
+            if (product.includes && product.includes.length > 0) {
+                includesHtml += product.includes.map(item => `<li>${item}</li>`).join('');
+            }
+            if (product.details && product.details.length > 0) {
+                includesHtml += product.details.map(d => `<li>${d}</li>`).join('');
+            }
+
+            let includesSection = '';
+            if (includesHtml) {
+                includesSection = `
+                    <section class="includes-card reveal">
+                        <h3>Что входит:</h3>
+                        <ul class="checklist">${includesHtml}</ul>
+                    </section>
+                `;
+            }
+
+            let programSection = '';
+            if (product.modules && product.modules.length > 0) {
+                const modulesHtml = product.modules.map((mod, idx) => `
+                    <div class="module-item">
+                        <div class="module-number">${idx + 1}</div>
+                        <div class="module-content">
+                            <h4>${mod.name}</h4>
+                            <p>${mod.desc}</p>
+                        </div>
+                    </div>
+                `).join('');
+                programSection = `
+                    <section class="program-section reveal">
+                        <h2>Программа курса:</h2>
+                        ${modulesHtml}
+                    </section>
+                `;
+            }
+
+            const descText = product.fullDesc || product.shortDesc;
+
+            container.innerHTML = `
+                <section class="course-header reveal">
+                    <div class="course-cover" style="background-image:url('${product.cover}')"></div>
+                    <div class="course-info">
+                        <h1>${product.name}</h1>
+                        <p class="course-full-title">${product.shortDesc}</p>
+                        <div class="price-block">${priceHtml}</div>
+                    </div>
+                </section>
+
+                <button class="btn-buy" id="buyBtn">Купить →</button>
+
+                <p class="course-desc reveal">${descText}</p>
+
+                ${includesSection}
+                ${programSection}
+            `;
+
+            // Кнопка купить → ссылка из links.js
+            document.getElementById('buyBtn').onclick = () => {
+                const link = LINKS[product.linkKey];
+                if (link) window.open(link, '_blank');
+            };
+
+            // Анимация
+            document.querySelectorAll('.reveal').forEach((el, i) => {
+                el.style.animationDelay = `${i * 0.1}s`;
+            });
+        }
+
+        renderCourse();
+    </script>
+</body>
+</html>
