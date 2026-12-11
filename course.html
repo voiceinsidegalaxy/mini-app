@@ -142,28 +142,45 @@
             font-size: 0.9rem;
         }
 
-        /* Блок "Что входит" */
+        /* Блок "Что входит" — стиль как на сайте */
         .includes-card {
             background: var(--bg-card);
             backdrop-filter: blur(20px);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 20px;
-            margin-bottom: 24px;
+            padding: 24px;
+            margin-bottom: 40px;
         }
         .includes-card h3 {
             color: var(--accent);
             margin-bottom: 16px;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
         }
-        .checklist {
+        .included-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
             list-style: none;
         }
-        .checklist li {
-            padding: 6px 0;
-            color: #e8e8e8;
+        @media (min-width: 600px) {
+            .included-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .included-list li {
+            padding-left: 24px;
+            position: relative;
+            color: #a0a0a0;
             font-size: 0.9rem;
             line-height: 1.5;
+        }
+        .included-list li:before {
+            content: "+";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-weight: 700;
+            font-size: 1.1rem;
         }
 
         /* Программа курса */
@@ -179,28 +196,41 @@
             backdrop-filter: blur(20px);
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
-            padding: 16px;
-            margin-bottom: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
         }
         .module-name {
-            font-size: 1rem;
+            font-size: 1.1rem;
             font-weight: 600;
             color: var(--accent);
-            margin-bottom: 4px;
+            margin-bottom: 8px;
         }
         .module-duration {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             color: var(--text-secondary);
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }
         .lesson-list {
             list-style: none;
         }
         .lesson-list li {
-            padding: 4px 0;
-            color: #e8e8e8;
-            font-size: 0.85rem;
+            color: #a0a0a0;
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9rem;
             line-height: 1.4;
+        }
+        .lesson-list li:last-child {
+            border-bottom: none;
+        }
+        .lesson-list li:before {
+            content: "+";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-weight: 700;
         }
 
         /* Анимации */
@@ -258,10 +288,17 @@
                 return;
             }
 
-            // Название: используем name напрямую (для Мастеринга уже "Громкий и плотный микс")
             const displayName = product.name;
 
-            // Цена: используем priceLabel если есть (для VIG+), иначе обычное форматирование
+            // Формируем заголовок: для VIG+ делаем плюс жёлтым
+            let titleHtml = '';
+            if (product.id === 'vig-subscription') {
+                titleHtml = 'VIG<span style="color: var(--accent);">+</span>';
+            } else {
+                titleHtml = displayName;
+            }
+
+            // Цена
             let priceHtml = '';
             if (product.priceLabel) {
                 priceHtml = `<span class="current-price">${product.priceLabel}</span>`;
@@ -275,7 +312,7 @@
                 `;
             }
 
-            // Список "Что входит" (без точек, каждый пункт с новой строки)
+            // Список "Что входит" (стиль сайта: сетка, плюсы, серый текст)
             let includesHtml = '';
             if (product.includes && product.includes.length > 0) {
                 includesHtml += product.includes.map(item => `<li>${item}</li>`).join('');
@@ -289,12 +326,12 @@
                 includesSection = `
                     <section class="includes-card reveal">
                         <h3>Что входит:</h3>
-                        <ul class="checklist">${includesHtml}</ul>
+                        <ul class="included-list">${includesHtml}</ul>
                     </section>
                 `;
             }
 
-            // Программа курса (модули + уроки без точек)
+            // Программа курса (модули + уроки с плюсами)
             let programSection = '';
             if (product.modules && product.modules.length > 0) {
                 const modulesHtml = product.modules.map(mod => {
@@ -321,7 +358,7 @@
                 <section class="course-header reveal">
                     <div class="course-cover" style="background-image:url('${product.cover}')"></div>
                     <div class="course-info">
-                        <h1>${displayName}</h1>
+                        <h1>${titleHtml}</h1>
                         <p class="course-full-title">${product.shortDesc}</p>
                         <div class="price-block">${priceHtml}</div>
                     </div>
