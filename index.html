@@ -65,10 +65,9 @@
             z-index: 1;
         }
 
-        /* Единый стиль для всех карточек */
+        /* Карточка — обрезает всё что вылезает */
         .card {
             background: var(--bg-card);
-            backdrop-filter: blur(20px);
             border: 1px solid var(--border);
             border-radius: var(--radius);
             overflow: hidden;
@@ -88,19 +87,17 @@
             z-index: 1;
         }
 
-        /* Исправленная стеклянная плашка — светлее и без артефактов */
+        /* Стеклянная плашка на всю карточку — без отступов и без видимой рамки */
         .card-content {
             position: absolute; 
-            inset: 3px; /* отступ от краёв чтобы убрать артефакты */
+            inset: 0; /* на всю карточку */
             
-            background: rgba(30, 30, 30, 0.38); /* светлее */
-            backdrop-filter: blur(10px); /* меньше blur */
-            -webkit-backdrop-filter: blur(10px);
+            background: rgba(20, 20, 20, 0.42); /* светлое полупрозрачное */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 17px; /* чуть меньше чем у карточки */
-            
-            overflow: hidden; /* убирает артефакты */
+            /* Рамка совпадает с карточкой — не видна */
+            border-radius: var(--radius);
             
             display: flex;
             flex-direction: column;
@@ -112,10 +109,11 @@
 
         .card h3 { 
             font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; color: #fff; 
-            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
         }
         .card p { 
-            font-size: 0.85rem; color: rgba(255,255,255,0.85); margin-bottom: 16px; line-height: 1.4; 
+            font-size: 0.85rem; color: rgba(255,255,255,0.88); margin-bottom: 16px; line-height: 1.4; 
+            text-shadow: 0 1px 6px rgba(0,0,0,0.4);
         }
 
         /* Кнопка внутри карточки */
@@ -350,31 +348,26 @@
             const mastering = PRODUCTS.find(p => p.id === 'mastering');
             const citypop = PRODUCTS.find(p => p.id === 'city-pop-drum-kit');
 
-            // VIG+
             document.getElementById('vigBg').style.backgroundImage = `url('${vig.cover}')`;
             document.getElementById('vigCard').onclick = () => {
                 window.location.href = `course.html?id=${vig.id}`;
             };
 
-            // Ableton
             document.getElementById('abletonBg').style.backgroundImage = `url('${ableton.cover}')`;
             document.getElementById('abletonCard').onclick = () => {
                 window.location.href = `course.html?id=${ableton.id}`;
             };
 
-            // Mastering
             document.getElementById('masteringBg').style.backgroundImage = `url('${mastering.cover}')`;
             document.getElementById('masteringCard').onclick = () => {
                 window.location.href = `course.html?id=${mastering.id}`;
             };
 
-            // City Pop
             document.getElementById('citypopBg').style.backgroundImage = `url('${citypop.cover}')`;
             document.getElementById('citypopCard').onclick = () => {
                 window.location.href = `course.html?id=${citypop.id}`;
             };
 
-            // Все каналы
             document.getElementById('allChannelsLink').onclick = () => {
                 window.open(LINKS.allChannels, '_blank');
             };
