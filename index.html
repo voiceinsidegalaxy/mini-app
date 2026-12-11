@@ -65,17 +65,21 @@
             z-index: 1;
         }
 
-        /* Карточка — обрезает всё что вылезает */
+        /* Карточка — жёсткая обрезка для чистых углов */
         .card {
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            overflow: hidden;
+            overflow: hidden; /* Критически важно для скругления */
             margin-bottom: 16px;
             transition: all 0.3s ease;
             cursor: pointer;
             position: relative;
             height: 220px;
+            
+            /* Маска для идеальных углов без бликов */
+            -webkit-mask-image: radial-gradient(white, black);
+            mask-image: radial-gradient(white, black);
         }
         .card:active { transform: scale(0.98); }
 
@@ -87,17 +91,16 @@
             z-index: 1;
         }
 
-        /* Стеклянная плашка на всю карточку — без отступов и без видимой рамки */
+        /* Стеклянная плашка на всю карточку */
         .card-content {
             position: absolute; 
-            inset: 0; /* на всю карточку */
+            inset: 0; /* На всю карточку */
             
-            background: rgba(20, 20, 20, 0.42); /* светлое полупрозрачное */
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(25, 25, 25, 0.45); /* Светлое полупрозрачное */
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             
-            /* Рамка совпадает с карточкой — не видна */
-            border-radius: var(--radius);
+            border-radius: var(--radius); /* Совпадает с карточкой */
             
             display: flex;
             flex-direction: column;
@@ -109,11 +112,11 @@
 
         .card h3 { 
             font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; color: #fff; 
-            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+            text-shadow: 0 2px 12px rgba(0,0,0,0.5);
         }
         .card p { 
-            font-size: 0.85rem; color: rgba(255,255,255,0.88); margin-bottom: 16px; line-height: 1.4; 
-            text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+            font-size: 0.85rem; color: rgba(255,255,255,0.9); margin-bottom: 16px; line-height: 1.4; 
+            text-shadow: 0 1px 8px rgba(0,0,0,0.5);
         }
 
         /* Кнопка внутри карточки */
