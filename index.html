@@ -162,6 +162,16 @@
             font-weight: 700;
             color: #fff;
         }
+        .soon-badge {
+            background: rgba(255,204,0,0.15);
+            color: var(--accent);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,204,0,0.3);
+            letter-spacing: 0.5px;
+        }
 
         .labs-icon-wrapper {
             display: flex;
@@ -313,9 +323,10 @@
         </section>
 
         <!-- VIG Labs — Liquid Glass Icon -->
-        <section class="labs-section reveal" id="labsCard" style="cursor: pointer;">
+        <section class="labs-section reveal">
             <div class="labs-header">
                 <span class="labs-title">VIG Labs</span>
+                <span class="soon-badge">СКОРО</span>
             </div>
             <div class="labs-icon-wrapper">
                 <div class="liquid-glass">
@@ -323,7 +334,7 @@
                 </div>
                 <div class="labs-info">
                     <h4>VIG Labs</h4>
-                    <p>Интерактивный курс по сведению</p>
+                    <p>Следите за анонсом</p>
                 </div>
             </div>
         </section>
@@ -363,11 +374,6 @@
             };
             document.getElementById('allChannelsLink').onclick = () => {
                 window.open(LINKS.allChannels, '_blank');
-            };
-            
-            // Клик по карточке VIG Labs
-            document.getElementById('labsCard').onclick = () => {
-                window.location.href = `course.html?id=vig-labs`;
             };
         }
 
