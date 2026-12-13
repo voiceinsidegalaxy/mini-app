@@ -238,7 +238,7 @@
             font-size: 0.9rem;
         }
 
-        /* Блок "Что входит" — БЕЗ ТОЧЕК, КАЖДЫЙ ПУНКТ С НОВОЙ СТРОКИ */
+        /* Блок "Что входит" */
         .includes-card {
             background: var(--bg-card);
             backdrop-filter: blur(20px);
@@ -279,7 +279,7 @@
             line-height: 1;
         }
 
-        /* Программа курса — БЕЗ ТОЧЕК, КАЖДЫЙ УРОК С НОВОЙ СТРОКИ */
+        /* Программа курса */
         .program-section h2 {
             font-size: 1.2rem;
             font-weight: 700;
@@ -387,6 +387,9 @@
             Telegram.WebApp.expand();
         }
 
+        // ⚠️ АДРЕС ТВОЕГО СЕРВЕРА НА RENDER
+        const SERVER_URL = 'https://server-app-03u8.onrender.com';
+
         const header = document.getElementById('appHeader');
         const backBtn = document.getElementById('backBtn');
 
@@ -401,15 +404,29 @@
             setTimeout(() => { window.location.href = 'index.html'; }, 500);
         });
 
-        // Маппинг ID продукта на класс градиента
         const bgClassMap = {
             'vig-subscription': 'bg-vig',
             'ableton-live': 'bg-ableton',
             'mastering': 'bg-mastering',
-            'city-pop-drum-kit': 'bg-citypop'
+            'city-pop-drum-kit': 'bg-citypop',
+            'vig-labs': 'bg-ableton'
         };
 
-        function renderCourse() {
+        async function checkAccess() {
+            const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+            if (!tgUser) return false; 
+
+            try {
+                const response = await fetch(`${SERVER_URL}/check-access?userId=${tgUser.id}`);
+                const data = await response.json();
+                return data.access === true;
+            } catch (e) {
+                console.error("Ошибка проверки доступа:", e);
+                return false;
+            }
+        }
+
+        async function renderCourse() {
             const params = new URLSearchParams(window.location.search);
             const productId = params.get('id');
             const product = PRODUCTS.find(p => p.id === productId);
@@ -420,19 +437,24 @@
                 return;
             }
 
-            // Заголовок: для VIG+ делаем плюс жёлтым
-            let titleHtml = '';
-            if (product.id === 'vig-subscription') {
-                titleHtml = 'VIG<span style="color: var(--accent);">+</span>';
-            } else {
-                titleHtml = product.name;
+            if (product.id === 'vig-labs') {
+                container.innerHTML = '<div class="loading">Проверка доступа...</div>';
             }
 
-            // Цена
+            let hasAccess = false;
+            if (product.id === 'vig-labs') {
+                hasAccess = await checkAccess();
+            }
+
+            let titleHtml = product.name;
+            if (product.id === 'vig-subscription') {
+                titleHtml = 'VIG<span style="color: var(--accent);">+</span>';
+            }
+
             let priceHtml = '';
             if (product.priceLabel) {
                 priceHtml = `<span class="current-price">${product.priceLabel}</span>`;
-            } else {
+            } else if (product.price) {
                 priceHtml = `<span class="current-price">${product.price.toLocaleString()} ₽</span>`;
             }
             if (product.oldPrice) {
@@ -442,50 +464,34 @@
                 `;
             }
 
-            // Градиентный фон
             const bgClass = bgClassMap[product.id] || 'bg-ableton';
 
-            // Список "Что входит" — без точек, каждый пункт с новой строки
             let includesHtml = '';
-            if (product.includes && product.includes.length > 0) {
-                includesHtml += product.includes.map(item => `<li>${item}</li>`).join('');
-            }
-            if (product.details && product.details.length > 0) {
-                includesHtml += product.details.map(d => `<li>${d}</li>`).join('');
-            }
+            if (product.includes) includesHtml += product.includes.map(item => `<li>${item}</li>`).join('');
+            if (product.details) includesHtml += product.details.map(d => `<li>${d}</li>`).join('');
+            let includesSection = includesHtml ? `<section class="includes-card reveal"><h3>Что входит:</h3><ul class="included-list">${includesHtml}</ul></section>` : '';
 
-            let includesSection = '';
-            if (includesHtml) {
-                includesSection = `
-                    <section class="includes-card reveal">
-                        <h3>Что входит:</h3>
-                        <ul class="included-list">${includesHtml}</ul>
-                    </section>
-                `;
-            }
-
-            // Программа курса — без точек, каждый урок с новой строки
             let programSection = '';
-            if (product.modules && product.modules.length > 0) {
+            if (product.modules) {
                 const modulesHtml = product.modules.map(mod => {
                     const lessonsHtml = mod.lessons.map(lesson => `<li>${lesson}</li>`).join('');
-                    return `
-                        <div class="module-item">
-                            <div class="module-name">${mod.name}</div>
-                            <div class="module-duration">${mod.duration}</div>
-                            <ul class="lesson-list">${lessonsHtml}</ul>
-                        </div>
-                    `;
+                    return `<div class="module-item"><div class="module-name">${mod.name}</div><div class="module-duration">${mod.duration}</div><ul class="lesson-list">${lessonsHtml}</ul></div>`;
                 }).join('');
-                programSection = `
-                    <section class="program-section reveal">
-                        <h2>Программа курса:</h2>
-                        ${modulesHtml}
-                    </section>
-                `;
+                programSection = `<section class="program-section reveal"><h2>Программа курса:</h2>${modulesHtml}</section>`;
             }
 
             const descText = product.fullDesc || product.shortDesc;
+
+            let btnHtml = '';
+            if (product.id === 'vig-labs') {
+                if (hasAccess) {
+                    btnHtml = `<button class="btn-buy" id="buyBtn" style="background: #34C759; color: #fff; box-shadow: 0 4px 15px rgba(52,199,89,0.3);">Открыть приложение</button>`;
+                } else {
+                    btnHtml = `<button class="btn-buy" id="buyBtn">Купить доступ</button>`;
+                }
+            } else {
+                btnHtml = `<button class="btn-buy" id="buyBtn">Купить</button>`;
+            }
 
             container.innerHTML = `
                 <section class="course-header-card reveal">
@@ -496,18 +502,23 @@
                         <div class="price-block">${priceHtml}</div>
                     </div>
                 </section>
-
-                <button class="btn-buy" id="buyBtn">Купить</button>
-
+                ${btnHtml}
                 <p class="course-desc reveal">${descText}</p>
-
                 ${includesSection}
                 ${programSection}
             `;
 
             document.getElementById('buyBtn').onclick = () => {
-                const link = LINKS[product.linkKey];
-                if (link) window.open(link, '_blank');
+                if (product.id === 'vig-labs') {
+                    if (hasAccess) {
+                        window.location.href = LINKS.appUrl;
+                    } else {
+                        window.open(LINKS.vigLabs, '_blank');
+                    }
+                } else {
+                    const link = LINKS[product.linkKey];
+                    if (link) window.open(link, '_blank');
+                }
             };
 
             document.querySelectorAll('.reveal').forEach((el, i) => {
