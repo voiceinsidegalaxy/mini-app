@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const app = express();
 
 // 🔑 Вставь сюда API-ключ из Tribute (Dashboard → Settings → API Keys)
-const TRIBUTE_API_KEY = 'твой_api_key_из_tribute';
+const TRIBUTE_API_KEY = '2a524af7-747d-491d-b5eb-81897074';
 
 // Хранилище оплативших (в памяти, для теста)
 // В продакшене замени на SQLite/Postgres/файл
