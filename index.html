@@ -85,12 +85,10 @@
             z-index: 1;
         }
 
-        /* VIG+ — тёмно-бордовый, без пятен */
         .bg-vig {
             background: linear-gradient(135deg, #1a0a0a 0%, #2d1015 40%, #1a0f14 100%);
         }
 
-        /* Ableton Live — сине-фиолетовый */
         .bg-ableton {
             background: linear-gradient(135deg, #0f1a2e 0%, #1b2d4e 40%, #2e1b4e 100%);
         }
@@ -103,12 +101,10 @@
             border-radius: 50%;
         }
 
-        /* Мастеринг — тёмно-бирюзовый */
         .bg-mastering {
             background: linear-gradient(135deg, #0a1a1a 0%, #1a3a3a 40%, #0f2a2a 100%);
         }
 
-        /* City Pop — розово-фиолетовый synthwave */
         .bg-citypop {
             background: linear-gradient(135deg, #2e0f2e 0%, #4e1b3a 40%, #3a1b4e 100%);
         }
@@ -165,16 +161,6 @@
             font-size: 1.1rem;
             font-weight: 700;
             color: #fff;
-        }
-        .soon-badge {
-            background: rgba(255,204,0,0.15);
-            color: var(--accent);
-            font-size: 0.7rem;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 20px;
-            border: 1px solid rgba(255,204,0,0.3);
-            letter-spacing: 0.5px;
         }
 
         .labs-icon-wrapper {
@@ -327,10 +313,9 @@
         </section>
 
         <!-- VIG Labs — Liquid Glass Icon -->
-        <section class="labs-section reveal">
+        <section class="labs-section reveal" id="labsCard" style="cursor: pointer;">
             <div class="labs-header">
                 <span class="labs-title">VIG Labs</span>
-                <span class="soon-badge">СКОРО</span>
             </div>
             <div class="labs-icon-wrapper">
                 <div class="liquid-glass">
@@ -338,7 +323,7 @@
                 </div>
                 <div class="labs-info">
                     <h4>VIG Labs</h4>
-                    <p>Следите за анонсом</p>
+                    <p>Интерактивный курс по сведению</p>
                 </div>
             </div>
         </section>
@@ -378,6 +363,11 @@
             };
             document.getElementById('allChannelsLink').onclick = () => {
                 window.open(LINKS.allChannels, '_blank');
+            };
+            
+            // Клик по карточке VIG Labs
+            document.getElementById('labsCard').onclick = () => {
+                window.location.href = `course.html?id=vig-labs`;
             };
         }
 
