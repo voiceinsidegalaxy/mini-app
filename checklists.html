@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Чек-Листы — Voice Inside Galaxy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --accent: #FFCC00;
+            --border: #1a1a1a;
+            --bg-card: rgba(10,10,10,0.7);
+            --text-secondary: #888;
+            --radius: 20px;
+            --radius-sm: 14px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: #000;
+            color: #e8e8e8;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* ===== Слой искр ===== */
+        .sparks {
+            position: fixed; inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .spark {
+            position: absolute;
+            border-radius: 50%;
+            background: #FFCC00;
+            box-shadow: 0 0 5px 1px rgba(255,204,0,0.6), 0 0 10px 2px rgba(255,170,0,0.25);
+            opacity: 0;
+            animation: sparkFloat linear infinite;
+            will-change: transform, opacity;
+        }
+        @keyframes sparkFloat {
+            0%   { transform: translate3d(0, 0, 0) scale(0.4); opacity: 0; }
+            10%  { opacity: 0.65; }
+            50%  { transform: translate3d(var(--drift, 0px), -50vh, 0) scale(1); opacity: 0.5; }
+            90%  { opacity: 0.22; }
+            100% { transform: translate3d(calc(var(--drift, 0px) * 1.6), -110vh, 0) scale(0.2); opacity: 0; }
+        }
+        .spark.big {
+            background: radial-gradient(circle, #fff8cc 0%, #FFCC00 55%, rgba(255,204,0,0) 100%);
+            box-shadow: 0 0 12px 4px rgba(255,204,0,0.4);
+            animation-name: sparkFloatBig;
+        }
+        @keyframes sparkFloatBig {
+            0%   { transform: translate3d(0,0,0) scale(0.3); opacity: 0; }
+            15%  { opacity: 0.75; }
+            50%  { transform: translate3d(var(--drift, 0px), -45vh, 0) scale(1); opacity: 0.6; }
+            100% { transform: translate3d(calc(var(--drift, 0px) * 1.4), -105vh, 0) scale(0.3); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .spark { animation: none; opacity: 0.25; }
+        }
+
+        /* Header */
+        .app-header {
+            position: fixed; top: 0; left: 0; right: 0; height: 60px;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(20px);
+            display: flex; align-items: center;
+            padding: 0 16px; z-index: 100; border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .back-btn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: none;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+            z-index: 10;
+        }
+        .back-btn:active { transform: scale(0.9); }
+        .back-btn svg {
+            width: 20px; height: 20px;
+            stroke: #000;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .logo-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+        }
+        .logo {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            position: relative;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .logo .full-text {
+            display: inline;
+            transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .logo .short-text {
+            display: inline;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .logo .short-text span { color: var(--accent); }
+        .logo .full-text span { color: var(--accent); }
+
+        .app-header.course-mode .logo { transform: translateX(40px); }
+        .app-header.course-mode .logo .full-text { opacity: 0; transform: translateX(20px); }
+        .app-header.course-mode .logo .short-text { opacity: 1; transform: translate(-50%, -50%); }
+
+        /* Content */
+        .content {
+            padding: 80px 16px 40px;
+            position: relative;
+            z-index: 1;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        .page-header { margin-bottom: 20px; }
+        .page-header .tool-tag {
+            display: inline-block;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #000;
+            background: var(--accent);
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .page-header p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* ===== Крупный аккордеон ===== */
+        .check-accordion {
+            margin-bottom: 14px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid rgba(255,204,0,0.28);
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow:
+                inset 0 1px 1px rgba(255,255,255,0.06),
+                0 0 16px rgba(255,204,0,0.10),
+                0 0 36px rgba(255,204,0,0.05);
+            transition: border-color 0.3s ease;
+        }
+        .check-accordion.open {
+            border-color: rgba(255,204,0,0.55);
+        }
+
+        .check-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 18px;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .check-num {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--accent);
+            line-height: 1;
+            min-width: 36px;
+            font-variant-numeric: tabular-nums;
+        }
+        .check-title {
+            flex: 1;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.3;
+        }
+        .check-arrow {
+            width: 18px; height: 18px;
+            stroke: var(--accent);
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+        .check-accordion.open .check-arrow {
+            transform: rotate(180deg);
+        }
+
+        .check-body {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, opacity 0.35s ease;
+        }
+        .check-accordion.open .check-body {
+            max-height: 40000px;
+            opacity: 1;
+        }
+
+        .check-inner {
+            padding: 0 18px 20px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 16px;
+        }
+
+        .task-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+        .task-text {
+            font-size: 0.85rem;
+            color: #ccc;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .sub-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fff;
+            margin: 16px 0 8px;
+        }
+        .sub-title:first-child { margin-top: 0; }
+
+        .check-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .check-list li {
+            position: relative;
+            padding: 6px 0 6px 22px;
+            color: #b0b0b0;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .check-list li:last-child { border-bottom: none; }
+        .check-list li:before {
+            content: "";
+            position: absolute;
+            left: 2px;
+            top: 12px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0.8;
+        }
+
+        .check-table-wrap {
+            overflow-x: auto;
+            margin: 10px 0 4px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .check-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        .check-table th,
+        .check-table td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            vertical-align: top;
+        }
+        .check-table th {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(255,204,0,0.05);
+            white-space: nowrap;
+        }
+        .check-table td {
+            color: #b8b8b8;
+            line-height: 1.45;
+        }
+        .check-table td:first-child {
+            color: #fff;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .check-table tr:last-child td { border-bottom: none; }
+
+        .errors-block {
+            margin-top: 16px;
+            background: rgba(255,80,80,0.05);
+            border: 1px solid rgba(255,80,80,0.18);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+        .errors-block .sub-title {
+            color: #ff8a8a;
+            margin: 0 0 8px;
+            font-size: 0.8rem;
+        }
+        .errors-block .check-list li:before {
+            background: #ff8a8a;
+        }
+
+        .final-check {
+            margin-top: 16px;
+            background: rgba(255,204,0,0.07);
+            border: 1px solid rgba(255,204,0,0.22);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.84rem;
+            color: #d8c98a;
+            line-height: 1.5;
+        }
+        .final-check b {
+            color: var(--accent);
+        }
+
+        .reveal {
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="sparks" id="sparks"></div>
+
+    <header class="app-header" id="appHeader">
+        <button class="back-btn" id="backBtn" aria-label="Назад">
+            <svg viewBox="0 0 24 24">
+                <path d="M19 12H5"></path>
+                <path d="m12 19-7-7 7-7"></path>
+            </svg>
+        </button>
+        <div class="logo-wrapper">
+            <div class="logo">
+                <span class="full-text">VOICE INSIDE <span>GALAXY</span></span>
+                <span class="short-text">VIG<span>+</span></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="content">
+        <div class="page-header reveal">
+            <span class="tool-tag">FREE TOOL</span>
+            <h1>Чек-Листы</h1>
+            <p>Практические руководства по сведению, мастерингу и работе со звуком</p>
+        </div>
+
+        <!-- 01 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">01</span>
+                <span class="check-title">Запись вокала</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Получить чистый, выразительный и технически пригодный исходник.</div>
+
+                    <div class="sub-title">Помещение и подготовка</div>
+                    <ul class="check-list">
+                        <li>Выбери тихую комнату; отключи вентиляторы, уведомления и шумные приборы.</li>
+                        <li>Уменьши ранние отражения мягкими поверхностями вокруг зоны записи. Избегай гулкого угла.</li>
+                        <li>Проверь шум компьютера, улицы, кондиционера и электропитания.</li>
+                    </ul>
+
+                    <div class="sub-title">Микрофон и исполнитель</div>
+                    <ul class="check-list">
+                        <li>Начни с расстояния около 10–20 см до микрофона и подстрой по тембру, громкости и эффекту близости.</li>
+                        <li>Используй поп-фильтр; проверь взрывные согласные, шипящие и повороты головы.</li>
+                        <li>Сделай тест на самой громкой фразе, а не только на тихом куплете.</li>
+                    </ul>
+
+                    <div class="sub-title">Уровень и дубли</div>
+                    <ul class="check-list">
+                        <li>Не допускай цифрового клиппинга. В 24-битной записи нет необходимости записывать вплотную к 0 dBFS.</li>
+                        <li>Оставляй запас по пику; не печатай плагины на входе без ясной причины.</li>
+                        <li>Запиши основной дубль, дополнительные тейки и бэки; подпиши дорожки и сохрани проект.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>До записи</td><td>Тишина, стойка, поп-фильтр, наушники, текст и вода готовы.</td></tr>
+                            <tr><td>Тест</td><td>Проверить громкие фразы, плозивы, шипящие, шум и клиппинг.</td></tr>
+                            <tr><td>После дубля</td><td>Проверить начало/конец, дыхание, перегрузы и посторонние звуки.</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Слишком близкая запись и чрезмерный эффект близости.</li>
+                            <li>Слишком высокий входной уровень.</li>
+                            <li>Запись в гулком помещении.</li>
+                            <li>Слишком громкий минус в наушниках, провоцирующий форсирование голоса.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Перед обработкой убедись, что вокал чистый, стабильно записан, хорошо исполнен и правильно организован.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 02 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">02</span>
+                <span class="check-title">Мастеринг</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Подготовить готовый микс к публикации, сохранив баланс, динамику и отсутствие дефектов.</div>
+
+                    <div class="sub-title">Подготовка микса</div>
+                    <ul class="check-list">
+                        <li>Сначала исправь баланс и аранжировку в миксе. Мастеринг не должен заменять сведение.</li>
+                        <li>Экспортируй согласованный формат и проверь начало, конец, хвосты эффектов и щелчки.</li>
+                        <li>Оставь запас по уровню; не нужно искусственно делать микс максимально громким.</li>
+                    </ul>
+
+                    <div class="sub-title">Обработка</div>
+                    <ul class="check-list">
+                        <li>Корректирующий EQ — только для слышимых проблем; затем динамика, сатурация или стереоконтроль при необходимости.</li>
+                        <li>Лимитер контролирует пики и громкость, но чрезмерное ограничение убирает транзиенты и утомляет слух.</li>
+                        <li>A/B-сравнение делай при сопоставимой воспринимаемой громкости.</li>
+                    </ul>
+
+                    <div class="sub-title">Измерения и экспорт</div>
+                    <ul class="check-list">
+                        <li>LUFS Integrated описывает среднюю воспринимаемую громкость; целевое значение зависит от жанра и задачи.</li>
+                        <li>True Peak учитывает межсэмпловые пики. Оставляй безопасный запас с учётом формата доставки.</li>
+                        <li>После экспорта прослушай файл в плеере и на нескольких системах. Dither нужен при снижении разрядности финального файла.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>LUFS Integrated</td><td>Оцени среднюю громкость в контексте жанра и площадки.</td></tr>
+                            <tr><td>True Peak</td><td>Контроль межсэмпловых пиков и запаса до перегруза.</td></tr>
+                            <tr><td>Лимитер</td><td>Слушай, не исчезают ли панч, атака и естественная динамика.</td></tr>
+                            <tr><td>Dither</td><td>Применяй при снижении разрядности; не добавляй многократно без причины.</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Гнаться за громкостью ценой панча.</li>
+                            <li>Мастерить микс с нерешёнными проблемами баланса.</li>
+                            <li>Сравнивать с референсом без выравнивания громкости.</li>
+                            <li>Оценивать только цифры, не слушая экспорт.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Хороший мастеринг делает готовый микс надёжным для доставки, а не заменяет сведение.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 03 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">03</span>
+                <span class="check-title">Стереобаза</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Создать ширину и глубину, не потеряв фокус, центр и совместимость в моно.</div>
+
+                    <div class="sub-title">Центр и панорама</div>
+                    <ul class="check-list">
+                        <li>Сначала сформируй устойчивый центр: ведущий вокал и ключевые ритмические элементы часто выигрывают от чёткого положения.</li>
+                        <li>Разводи похожие партии панорамой, а не расширяй всё подряд.</li>
+                        <li>Парные инструменты можно разнести симметрично, если это поддерживает аранжировку.</li>
+                    </ul>
+
+                    <div class="sub-title">Стереообработка</div>
+                    <ul class="check-list">
+                        <li>Хорус, микрозадержки и расширители применяй дозированно.</li>
+                        <li>Mid/Side EQ используй для конкретной задачи. Низ часто полезно контролировать ближе к центру, но решение зависит от материала.</li>
+                        <li>Сравнивай обработанный и исходный варианты при одинаковой громкости.</li>
+                    </ul>
+
+                    <div class="sub-title">Моно-контроль</div>
+                    <ul class="check-list">
+                        <li>Регулярно суммируй микс в моно и проверяй, не пропадают ли важные элементы.</li>
+                        <li>Следи за фазовыми проблемами после хоруса, микрозадержек и стереорасширителей.</li>
+                        <li>Проверяй не только мастер, но и отдельные группы.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>Панорама</td><td>Сохраняется ли устойчивый центр и читаемость партий?</td></tr>
+                            <tr><td>Расширение</td><td>Не становится ли звук тоньше, пустее или нестабильнее?</td></tr>
+                            <tr><td>Mid/Side</td><td>Не ослабляется ли важный материал в моно?</td></tr>
+                            <tr><td>Низ</td><td>Не гуляет ли бас по сторонам и не теряет ли фундамент?</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Расширять мастер до готового баланса.</li>
+                            <li>Разводить все важные элементы по краям.</li>
+                            <li>Использовать фазовые эффекты без проверки в моно.</li>
+                            <li>Считать, что более широкий вариант автоматически лучше.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Ширина — это контраст между центром и сторонами. Сначала сделай микс устойчивым, затем добавляй пространство.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 04 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">04</span>
+                <span class="check-title">Реверберация</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Добавить ощущение помещения и глубину, не размывая атаку и разборчивость.</div>
+
+                    <div class="sub-title">Типы реверберации</div>
+                    <ul class="check-list">
+                        <li>Room — короткое ощущение помещения и склейка.</li>
+                        <li>Plate — плотный, часто яркий хвост; может подойти вокалу и снейру.</li>
+                        <li>Hall — длинное и масштабное пространство; требует контроля хвоста.</li>
+                        <li>Spring — характерное окрашенное пространство, часто как эффект.</li>
+                    </ul>
+
+                    <div class="sub-title">Основные параметры</div>
+                    <ul class="check-list">
+                        <li>Pre-delay отделяет прямой звук от хвоста и помогает сохранить атаку.</li>
+                        <li>Decay/Time задаёт длительность; подбирай по темпу, фразировке и плотности аранжировки.</li>
+                        <li>Size меняет ощущение масштаба; damping определяет затухание верхов.</li>
+                        <li>Фильтруй ненужный низ и при необходимости верх внутри возврата.</li>
+                    </ul>
+
+                    <div class="sub-title">Посыл и контроль</div>
+                    <ul class="check-list">
+                        <li>Создай AUX/Return и отправляй на него нужные дорожки; на посыле обычно 100% Wet.</li>
+                        <li>Количество пространства регулируй уровнем посыла и возврата.</li>
+                        <li>Слушай хвост в паузах и между фразами; сравнивай с выключенным эффектом в полном миксе.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>Pre-delay</td><td>Остаётся ли атака и начало слова разборчивым?</td></tr>
+                            <tr><td>Decay</td><td>Не перекрывает ли хвост следующий удар или фразу?</td></tr>
+                            <tr><td>Damping / фильтры</td><td>Не становится ли хвост шипящим, мутным или слишком тёмным?</td></tr>
+                            <tr><td>Wet / Send</td><td>Не уходит ли источник слишком далеко назад?</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Слишком длинный хвост на каждом элементе.</li>
+                            <li>Слишком много низких частот в возврате.</li>
+                            <li>Настройка только в соло.</li>
+                            <li>Путать громкость хвоста с ощущением глубины.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Если реверберация явно мешает, уменьши возврат. Часто правильное пространство ощущается больше, чем слышится.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 05 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">05</span>
+                <span class="check-title">Delay</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Создать ритмическое эхо, глубину и движение, сохраняя читаемость исходного сигнала.</div>
+
+                    <div class="sub-title">Виды Delay</div>
+                    <ul class="check-list">
+                        <li>Slapback — короткое отражение для плотности и характера.</li>
+                        <li>Синхронизированный Delay — повторы в долях или дробях относительно BPM.</li>
+                        <li>Ping-Pong — чередование повторов между левым и правым каналами.</li>
+                        <li>Tape/Analog Delay — окрашенные повторы с изменением тембра.</li>
+                    </ul>
+
+                    <div class="sub-title">Время и Feedback</div>
+                    <ul class="check-list">
+                        <li>Выбирай четверти, восьмые, шестнадцатые, пунктирные или триольные значения по ритму и фразировке.</li>
+                        <li>Feedback регулирует число и длительность повторов; слишком высокий уровень перегружает аранжировку.</li>
+                        <li>Слушай, не конфликтуют ли повторы с ударными и следующими словами.</li>
+                    </ul>
+
+                    <div class="sub-title">Фильтрация и применение</div>
+                    <ul class="check-list">
+                        <li>Срезай лишний низ и смягчай верх повторов, если они конкурируют с исходником.</li>
+                        <li>Используй AUX/Return с 100% Wet; регулируй количество эффектом через send.</li>
+                        <li>Автоматизируй посыл на концах фраз. Проверяй Ping-Pong и широкие задержки в моно.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>Time / Sync</td><td>Попадает ли повтор в ритмическое пространство трека?</td></tr>
+                            <tr><td>Feedback</td><td>Не накапливаются ли повторы до каши?</td></tr>
+                            <tr><td>Filter</td><td>Не мешают ли повторы вокалу и басу?</td></tr>
+                            <tr><td>Pan / Width</td><td>Не теряется ли важная информация в моно?</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Слишком громкие повторы.</li>
+                            <li>Неподходящее ритмическое деление.</li>
+                            <li>Чрезмерный Feedback.</li>
+                            <li>Одинаковый Delay на всех дорожках без общей идеи.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Сначала выбери ритмическую роль Delay, затем подстрой тембр, ширину и уровень повторов.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 06 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">06</span>
+                <span class="check-title">Де-эссер</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Контролировать резкие сибилянты, не лишая вокал естественной артикуляции и яркости.</div>
+
+                    <div class="sub-title">Поиск проблемы</div>
+                    <ul class="check-list">
+                        <li>Слушай вокал в контексте и определи, какие согласные действительно выбиваются.</li>
+                        <li>Часто проблемная область находится в верхней середине и верхах, но точная частота зависит от голоса, микрофона и произношения.</li>
+                        <li>Не считай каждый звук «с» или «ш» проблемой: часть шипящих нужна для разборчивости.</li>
+                    </ul>
+
+                    <div class="sub-title">Настройка</div>
+                    <ul class="check-list">
+                        <li>Выбери Split Band или Wide Band по характеру материала и работе плагина.</li>
+                        <li>Настрой частотную область, затем порог так, чтобы обработка срабатывала преимущественно на резких согласных.</li>
+                        <li>Следи за Range/Reduction: не должно появляться шепелявости или заметного провала верхов.</li>
+                    </ul>
+
+                    <div class="sub-title">Место в цепочке и контроль</div>
+                    <ul class="check-list">
+                        <li>Часто де-эссер ставят после основной корректирующей EQ и до сильной компрессии; порядок зависит от материала.</li>
+                        <li>После яркой компрессии может понадобиться дополнительный контроль.</li>
+                        <li>Иногда лучше вручную уменьшить отдельные согласные клип-гейном или автоматизацией.</li>
+                        <li>Сравнивай на одинаковой громкости и проверяй даблы и бэки.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>Frequency</td><td>Выделяет ли настройка именно проблемные сибилянты?</td></tr>
+                            <tr><td>Threshold</td><td>Срабатывает ли обработка только при необходимости?</td></tr>
+                            <tr><td>Range</td><td>Не становится ли вокал шепелявым или тусклым?</td></tr>
+                            <tr><td>Mode</td><td>Какой режим звучит естественнее на данном голосе?</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Слишком сильное подавление верхов.</li>
+                            <li>Настройка по одному слову без проверки всей партии.</li>
+                            <li>Использование де-эссера вместо исправления плохой записи.</li>
+                            <li>Игнорирование резких согласных в даблах и бэках.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Цель де-эссера — не убрать шипящие полностью, а сделать их контролируемыми и естественными.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 07 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">07</span>
+                <span class="check-title">Сатурация и дисторшн</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Добавить гармоники, плотность, характер или намеренное искажение, не разрушая читаемость.</div>
+
+                    <div class="sub-title">Разница по задаче</div>
+                    <ul class="check-list">
+                        <li>Сатурация добавляет гармоники и ощущение плотности; её эффект может быть мягким и малозаметным.</li>
+                        <li>Дисторшн создаёт более выраженное нелинейное искажение.</li>
+                        <li>Клиппинг ограничивает пики и меняет транзиенты; применяй его осознанно.</li>
+                    </ul>
+
+                    <div class="sub-title">Типы окраски</div>
+                    <ul class="check-list">
+                        <li>Tape часто даёт мягкое уплотнение и округление атак.</li>
+                        <li>Tube может добавить выраженные гармоники и присутствие.</li>
+                        <li>Транзисторная/консольная окраска зависит от модели и режима.</li>
+                        <li>Bitcrush/Downsampling создают намеренно грубую цифровую текстуру.</li>
+                    </ul>
+
+                    <div class="sub-title">Практика</div>
+                    <ul class="check-list">
+                        <li>Начинай с малого Drive и сравнивай при выровненной громкости.</li>
+                        <li>Mix позволяет подмешать обработанный сигнал к чистому.</li>
+                        <li>Фильтруй низ, если он вызывает неприятное искажение; проверяй пики после плагина.</li>
+                        <li>На басе сатурация может добавить гармоники для слышимости на небольших системах.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>Drive / Input</td><td>Насколько сильно меняется тембр и динамика?</td></tr>
+                            <tr><td>Tone / Bias</td><td>Не становится ли звук чрезмерно тёмным или резким?</td></tr>
+                            <tr><td>Mix</td><td>Сохраняется ли исходная атака и читаемость?</td></tr>
+                            <tr><td>Output</td><td>Не кажется ли эффект лучше только из-за громкости?</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Сравнивать обработанный сигнал с более громким исходником.</li>
+                            <li>Слишком сильное искажение на всех группах одновременно.</li>
+                            <li>Рост низкочастотного мусора после сатурации.</li>
+                            <li>Маскировать сатурацией проблемы баланса.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Сатурация должна решать конкретную задачу: плотность, слышимость, характер или контроль пиков.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 08 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">08</span>
+                <span class="check-title">Параллельная обработка</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Смешать обработанный сигнал с исходным, добавив плотность или пространство и сохранив свойства оригинала.</div>
+
+                    <div class="sub-title">Принцип</div>
+                    <ul class="check-list">
+                        <li>Создай дополнительную шину/посыл и отправь на неё копию сигнала.</li>
+                        <li>На параллельной дорожке можно применять сильную компрессию, сатурацию, EQ или пространственный эффект.</li>
+                        <li>Смешивай возврат с исходником, контролируя баланс и фазовое поведение.</li>
+                    </ul>
+
+                    <div class="sub-title">Параллельная компрессия</div>
+                    <ul class="check-list">
+                        <li>Сильно сжатая копия может добавить плотность и детали тихих элементов.</li>
+                        <li>Быстрая атака сглаживает транзиенты; медленная может сохранить начальный удар — выбирай по задаче.</li>
+                        <li>Поднимай возврат постепенно и проверь, не пропал ли панч.</li>
+                    </ul>
+
+                    <div class="sub-title">Параллельная сатурация и контроль</div>
+                    <ul class="check-list">
+                        <li>Искажай копию сильнее, чем основной сигнал, затем подмешивай её тихо.</li>
+                        <li>На параллельной EQ-шине можно выделить нужную область.</li>
+                        <li>Проверь компенсацию задержки плагинов, фазу и сумму в моно.</li>
+                        <li>Убедись, что шина не дублирует сигнал случайно через несколько маршрутов.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>Барабаны</td><td>Сильно сжатая Drum Bus подмешивается к сухой группе.</td></tr>
+                            <tr><td>Вокал</td><td>Сжатая копия поддерживает тихие окончания и детали.</td></tr>
+                            <tr><td>Бас</td><td>Сатурированная копия добавляет читаемость на небольших системах.</td></tr>
+                            <tr><td>Пространство</td><td>Отдельный возврат реверберации или Delay контролирует глубину.</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Поднимать параллельную шину только ради громкости.</li>
+                            <li>Забывать проверить фазу и задержку.</li>
+                            <li>Выпячивать шумы и дыхание чрезмерной компрессией.</li>
+                            <li>Создавать несколько параллельных путей без понятной роли.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Параллельная обработка полезна, когда нужно усилить отдельное качество, не теряя исходный сигнал.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 09 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">09</span>
+                <span class="check-title">Сведение 808 и баса</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Сделать низ стабильным, читаемым и согласованным с бочкой и остальными элементами.</div>
+
+                    <div class="sub-title">Роли и аранжировка</div>
+                    <ul class="check-list">
+                        <li>Определи, кто несёт суб-низ, а кто даёт атаку и ритмический акцент: 808 и бочка не обязаны конкурировать.</li>
+                        <li>Проверь ноты баса, длительности, переходы и соответствие гармонии.</li>
+                        <li>Убери ненужные наложения нот и хвосты, если они создают мутность.</li>
+                    </ul>
+
+                    <div class="sub-title">Тон и динамика</div>
+                    <ul class="check-list">
+                        <li>Проверь инфраниз и резонансы, но не срезай фундамент вслепую.</li>
+                        <li>Слушай основной тон и гармоники: бас должен читаться не только на сабвуфере.</li>
+                        <li>Контролируй скачки громкости между нотами; компрессия или клиппинг — только по необходимости.</li>
+                        <li>Сайдчейн от бочки используй при реальном конфликте, а не автоматически.</li>
+                    </ul>
+
+                    <div class="sub-title">Проверка</div>
+                    <ul class="check-list">
+                        <li>Слушай на наушниках, колонках и тихой громкости.</li>
+                        <li>Проверь моно и устойчивость центрального низа.</li>
+                        <li>Сравни самые громкие ноты и участки с плотной бочкой.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>Гул / муть</td><td>Длительность нот, наложения, инфраниз и резонансы.</td></tr>
+                            <tr><td>808 не читается</td><td>Гармоники, тембр, уровень и конкуренция с другими инструментами.</td></tr>
+                            <tr><td>Бочка пропадает</td><td>Ритмическое наложение, огибающие, EQ и динамическое взаимодействие.</td></tr>
+                            <tr><td>Низ скачет</td><td>Разброс нот, компрессия, автоматизация и исходный сэмпл.</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Слишком много саба без слышимых гармоник.</li>
+                            <li>Случайное наложение длинных нот 808.</li>
+                            <li>Чрезмерный сайдчейн, уничтожающий грув.</li>
+                            <li>Поднимать низ на мастер-шине вместо решения конфликта в аранжировке.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Сначала разведи роли бочки и 808, затем настраивай тембр и динамику. Проверяй низ на нескольких системах.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 10 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">10</span>
+                <span class="check-title">Сведение ударных</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Собрать ударную группу с понятным грувом, атакой и балансом, не перегружая микс.</div>
+
+                    <div class="sub-title">Баланс и грув</div>
+                    <ul class="check-list">
+                        <li>Начни с Kick и Snare/Clap, затем добавляй хэты, перкуссию и слои.</li>
+                        <li>Проверь тайминг, velocity и длительность сэмплов: динамика влияет на грув.</li>
+                        <li>Убедись, что слои дополняют друг друга, а не дублируют атаку и частоты.</li>
+                    </ul>
+
+                    <div class="sub-title">Частоты и динамика</div>
+                    <ul class="check-list">
+                        <li>У бочки проверь фундамент, атаку и картонный оттенок.</li>
+                        <li>У малого оцени тело, щелчок и резкость; у хэтов — яркость, шипение и ненужный низ.</li>
+                        <li>Компрессия Drum Bus может склеить элементы, но не должна убирать удар.</li>
+                        <li>Транзиент-шейпер и параллельная компрессия — по задаче, с проверкой панча.</li>
+                    </ul>
+
+                    <div class="sub-title">Пространство</div>
+                    <ul class="check-list">
+                        <li>Дополнительную перкуссию размещай по панораме, сохраняя устойчивый центр.</li>
+                        <li>Короткая реверберация может склеить группу; длинный хвост способен размыть ритм.</li>
+                        <li>Проверяй группу в моно и на тихой громкости.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>Kick</td><td>Фундамент, атака и место рядом с басом.</td></tr>
+                            <tr><td>Snare / Clap</td><td>Опорный акцент и читаемость в середине.</td></tr>
+                            <tr><td>Hi-Hat</td><td>Ритмическое движение без излишней резкости.</td></tr>
+                            <tr><td>Percussion</td><td>Дополнение грува и заполнение пространства.</td></tr>
+                            <tr><td>Drum Bus</td><td>Склейка без потери панча и динамики.</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Слишком много слоёв с одинаковой атакой.</li>
+                            <li>Чрезмерное усиление верхов хэтов.</li>
+                            <li>Сильная компрессия ради громкости.</li>
+                            <li>Оценка каждого барабана только в соло.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Ударные должны работать как единый ритмический рисунок. Слушай всю группу и весь микс.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 11 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">11</span>
+                <span class="check-title">Пианино и клавишные</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Встроить клавишные в аранжировку, сохранив атаку, гармоническую роль и нужную ширину.</div>
+
+                    <div class="sub-title">Функция и регистр</div>
+                    <ul class="check-list">
+                        <li>Определи роль: главный гармонический инструмент, ритмический акцент или фон.</li>
+                        <li>Если партия конкурирует с вокалом, сначала проверь аранжировку, регистр и громкость.</li>
+                        <li>В плотных аккордах оцени распределение нот по октавам и длительности.</li>
+                    </ul>
+
+                    <div class="sub-title">EQ и динамика</div>
+                    <ul class="check-list">
+                        <li>Проверь низ, который не нужен партии и конфликтует с басом и бочкой.</li>
+                        <li>Ищи накопление низкой середины в плотных аккордах; делай небольшие коррекции.</li>
+                        <li>Компрессия нужна не всегда: сначала оцени velocity и исходную динамику исполнения.</li>
+                    </ul>
+
+                    <div class="sub-title">Пространство и контроль</div>
+                    <ul class="check-list">
+                        <li>Стерео-пианино может уже содержать широкую информацию — не расширяй его автоматически.</li>
+                        <li>Подбирай реверберацию по роли партии и плотности микса.</li>
+                        <li>Слушай с вокалом, басом и ударными; проверь моно и сравни с исходником на одинаковой громкости.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>Пианино мутное</td><td>Проверить низкую середину, регистр и плотность аккордов.</td></tr>
+                            <tr><td>Мешает вокалу</td><td>Изменить voicing/октаву, уровень или освободить нужную область.</td></tr>
+                            <tr><td>Слишком узкое</td><td>Проверить исходное стерео, панораму и умеренные пространственные эффекты.</td></tr>
+                            <tr><td>Слишком резкое</td><td>Проверить атаку, верхнюю середину и яркость сэмпла.</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Срезать низ без прослушивания фундаментальных нот.</li>
+                            <li>Добавлять реверберацию, не учитывая встроенный хвост сэмпла.</li>
+                            <li>Расширять стерео до проверки моно.</li>
+                            <li>Использовать компрессор вместо правки velocity и исполнения.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Главное — не сделать клавишные красивыми в соло, а дать им правильную роль в общей аранжировке.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 12 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">12</span>
+                <span class="check-title">Синтезаторы</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Управлять плотностью, спектром, движением и пространством синтезаторов, не перегружая аранжировку.</div>
+
+                    <div class="sub-title">Роль и регистр</div>
+                    <ul class="check-list">
+                        <li>Определи функцию: лид, бас, пэд, арпеджио, текстура или акцент.</li>
+                        <li>Разведи партии по регистру и ритму, если они конкурируют.</li>
+                        <li>Сначала отрегулируй громкость и огибающие, затем переходи к эффектам.</li>
+                    </ul>
+
+                    <div class="sub-title">EQ и движение</div>
+                    <ul class="check-list">
+                        <li>Убери ненужный низ у партий, которые не должны занимать басовый диапазон.</li>
+                        <li>Проверь резонансы фильтра и накопление середины при наложении нескольких синтов.</li>
+                        <li>LFO, фильтр, огибающая, velocity и автоматизация могут оживить статичный звук.</li>
+                    </ul>
+
+                    <div class="sub-title">Слои и пространство</div>
+                    <ul class="check-list">
+                        <li>Каждый слой должен добавлять отдельную функцию: тело, атаку, верх, движение или ширину.</li>
+                        <li>Хорус, Unison и стереомодуляция расширяют звук, но могут ухудшить моносовместимость.</li>
+                        <li>Отключай слои по одному: если ничего не меняется, возможно, они не нужны.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>Синт теряется</td><td>Регистр, огибающую, гармоники и конкурирующие партии.</td></tr>
+                            <tr><td>Слишком широкий</td><td>Unison, chorus, stereo spread и проверку в моно.</td></tr>
+                            <tr><td>Микс перегружен</td><td>Количество слоёв, хвосты эффектов и низкочастотное содержание.</td></tr>
+                            <tr><td>Звук статичный</td><td>LFO, фильтр, velocity и автоматизацию параметров.</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Наслаивать несколько синтов без разделения функций.</li>
+                            <li>Добавлять ширину и реверберацию на каждый звук.</li>
+                            <li>Оставлять ненужный низ в пэдах и текстурах.</li>
+                            <li>Не проверять результат в моно.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Сильный синтезаторный слой — не обязательно сложный звук. Важнее его функция и место в аранжировке.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 13 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">13</span>
+                <span class="check-title">Подготовка трека к релизу</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Проверить финальные аудиофайлы, метаданные и техническую готовность материала к публикации.</div>
+
+                    <div class="sub-title">Финальная версия</div>
+                    <ul class="check-list">
+                        <li>Убедись, что экспортируется утверждённая версия, а не черновик.</li>
+                        <li>Проверь начало, конец, хвосты эффектов, паузы и отсутствие щелчков.</li>
+                        <li>Сверь длительность и название файла с релизной документацией.</li>
+                    </ul>
+
+                    <div class="sub-title">Технические файлы</div>
+                    <ul class="check-list">
+                        <li>Подготовь формат, разрядность и частоту дискретизации по требованиям дистрибьютора.</li>
+                        <li>Проверь отсутствие клиппинга и корректность True Peak.</li>
+                        <li>Если нужны instrumental, clean, explicit, acapella или stems — экспортируй и проверь каждую версию отдельно.</li>
+                    </ul>
+
+                    <div class="sub-title">Метаданные и финальный контроль</div>
+                    <ul class="check-list">
+                        <li>Проверь написание артиста, названия, авторов, продюсеров и кредитов.</li>
+                        <li>Подготовь обложку в точных размерах и формате, которые требует дистрибьютор.</li>
+                        <li>Проверь дату, язык, жанр, права и отметку explicit, если применимо.</li>
+                        <li>Прослушай готовые файлы после экспорта; сделай резервную копию мастера и проекта.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>Аудио</td><td>Формат, частота, разрядность, клиппинг, начало и конец.</td></tr>
+                            <tr><td>Версии</td><td>Main, instrumental, clean/explicit и дополнительные версии — если нужны.</td></tr>
+                            <tr><td>Метаданные</td><td>Артисты, авторы, названия, кредиты, дата и жанр.</td></tr>
+                            <tr><td>Обложка</td><td>Размер, формат, читаемость и требования дистрибьютора.</td></tr>
+                            <tr><td>Архив</td><td>Финальные файлы, проект DAW и резервная копия.</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Загрузить не ту версию файла.</li>
+                            <li>Не прослушать экспорт после рендера.</li>
+                            <li>Ошибиться в написании имён и метаданных.</li>
+                            <li>Игнорировать отдельные требования дистрибьютора.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Требования различаются у дистрибьюторов. Перед отправкой сверяйся с их актуальной спецификацией.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 14 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">14</span>
+                <span class="check-title">Работа с референсами</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Использовать коммерческие треки как ориентир для решений по балансу, тону, динамике и пространству.</div>
+
+                    <div class="sub-title">Выбор и сравнение</div>
+                    <ul class="check-list">
+                        <li>Выбирай треки близкого жанра, темпа, состава и эстетики.</li>
+                        <li>Используй несколько референсов, если один не отражает все нужные качества.</li>
+                        <li>Сравнивай сопоставимые по плотности участки и выравнивай воспринимаемую громкость.</li>
+                    </ul>
+
+                    <div class="sub-title">Что анализировать</div>
+                    <ul class="check-list">
+                        <li>Низ: глубина, плотность, контроль и соотношение бочки с басом.</li>
+                        <li>Середина: читаемость вокала и основных инструментов, отсутствие мутности.</li>
+                        <li>Верх: яркость, воздух, резкость и утомляемость.</li>
+                        <li>Пространство: ширина, глубина, положение вокала и хвосты эффектов.</li>
+                    </ul>
+
+                    <div class="sub-title">Как применять</div>
+                    <ul class="check-list">
+                        <li>Записывай конкретные наблюдения: «вокал впереди», «низ короче», «хэты мягче».</li>
+                        <li>Меняй по одному аспекту и проверяй результат в полном миксе.</li>
+                        <li>Не копируй настройки плагинов: чужая аранжировка и исходный материал отличаются.</li>
+                    </ul>
+
+                    <div class="sub-title">Быстрая таблица-подсказка</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр / элемент</th><th>Что проверить / сделать</th></tr>
+                            <tr><td>Баланс</td><td>Что является главным элементом и насколько он впереди?</td></tr>
+                            <tr><td>Низ</td><td>Насколько собраны бочка и бас, как долго звучат ноты?</td></tr>
+                            <tr><td>Тон</td><td>Где микс ярче, темнее, плотнее или чище?</td></tr>
+                            <tr><td>Динамика</td><td>Сохраняется ли удар и движение в плотных местах?</td></tr>
+                            <tr><td>Пространство</td><td>Что находится в центре, по сторонам, близко или далеко?</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="errors-block">
+                        <div class="sub-title">Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Сравнивать треки с разной громкостью.</li>
+                            <li>Выбирать референс с неподходящей аранжировкой.</li>
+                            <li>Копировать чужие частотные кривые без учёта материала.</li>
+                            <li>Менять сразу много параметров и терять понимание результата.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Итоговая проверка:</b> Референс — компас, а не шаблон. Он помогает сформулировать цель, но решения должны подходить именно твоему треку.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 15 -->
+        <div class="check-accordion reveal">
+            <div class="check-header">
+                <span class="check-num">15</span>
+                <span class="check-title">Сведение: руководство</span>
+                <svg class="check-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="check-body">
+                <div class="check-inner">
+                    <div class="task-label">Задача</div>
+                    <div class="task-text">Практическое руководство по эквализации, компрессии, сатурации, реверберации и балансу микса. Главный принцип: сначала настрой баланс громкости и аранжировку, затем исправляй конкретные проблемы обработкой. Все значения — отправные точки, а не обязательные настройки.</div>
+
+                    <div class="sub-title">1. Порядок работы</div>
+                    <ul class="check-list">
+                        <li>Баланс уровней и панорама →</li>
+                        <li>Корректирующая эквализация →</li>
+                        <li>Компрессия при необходимости →</li>
+                        <li>Сатурация и окраска →</li>
+                        <li>Пространство: реверберация и задержка →</li>
+                        <li>Проверка микса на тихой громкости и в моно.</li>
+                    </ul>
+                    <div class="task-text">Не нужно ставить все эффекты на каждую дорожку. Если звук уже хорошо сидит в миксе, дополнительная обработка может только навредить.</div>
+
+                    <div class="sub-title">2. Уровни и запас по громкости</div>
+                    <ul class="check-list">
+                        <li>Следи, чтобы отдельные дорожки и мастер-шина не перегружались и не клипповали случайно.</li>
+                        <li>При записи в 24 бита нет необходимости подводить пики вплотную к нулю.</li>
+                        <li>При сравнении эффекта и исходного сигнала выравнивай воспринимаемую громкость: более громкий вариант часто кажется лучше автоматически.</li>
+                    </ul>
+                    <div class="task-text">Оставляй запас по пику для дальнейшего мастеринга. Точный запас зависит от проекта и требований к финальному файлу.</div>
+
+                    <div class="sub-title">3. Эквалайзер</div>
+                    <div class="task-text">Эквалайзер помогает убрать маскировку и сформировать тональный баланс. Сначала найди проблемную область, затем сделай небольшое изменение и проверь результат в полном миксе.</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Частотная область</th><th>Что проверить</th><th>Возможное действие</th></tr>
+                            <tr><td>20–60 Гц</td><td>Инфраниз, гул, конфликт баса и бочки</td><td>Убирай ненужный инфраниз только там, где он не нужен. Не срезай основу баса вслепую.</td></tr>
+                            <tr><td>60–120 Гц</td><td>Вес бочки и баса</td><td>Разведи роли инструментов аранжировкой, уровнем и аккуратной коррекцией.</td></tr>
+                            <tr><td>150–400 Гц</td><td>Муть и перегруженность</td><td>Проверь, не накапливается ли низкая середина на нескольких дорожках.</td></tr>
+                            <tr><td>500 Гц–1,5 кГц</td><td>Коробочность и носовой оттенок</td><td>Ослабляй только тогда, когда это действительно мешает звучанию.</td></tr>
+                            <tr><td>2–5 кГц</td><td>Атака, разборчивость, резкость</td><td>Добавление может улучшить читаемость, но избыток быстро утомляет.</td></tr>
+                            <tr><td>6–10 кГц</td><td>Свистящие звуки, тарелки, жёсткость</td><td>Проверяй резкие пики; на вокале может помочь подавитель шипящих.</td></tr>
+                            <tr><td>10–20 кГц</td><td>Воздух и верхняя яркость</td><td>Широкий подъём верхов используй только при реальной необходимости.</td></tr>
+                        </table>
+                    </div>
+                    <div class="task-text"><b>Практика:</b> начинай с широких и небольших изменений. Чрезмерно узкие вырезы могут сделать звук неестественным. Фильтры верхних и нижних частот настраивай на слух.</div>
+
+                    <div class="sub-title">Динамическая эквализация</div>
+                    <div class="task-text">Подходит, если частота мешает не постоянно, а только в отдельные моменты. Выбери проблемную область и настрой порог так, чтобы полоса ослаблялась только при появлении проблемы. Проверь, что тембр не начинает заметно меняться без необходимости.</div>
+
+                    <div class="sub-title">Обработка Mid/Side — центр и стороны</div>
+                    <div class="task-text">Центр — составляющая, общая для левого и правого каналов; стороны — различия между ними. Можно оставить важный низ в центре и осторожно формировать ширину верхних и атмосферных элементов. Всегда проверяй микс в моно: чрезмерная обработка сторон может ослабить отдельные звуки при суммировании.</div>
+
+                    <div class="sub-title">4. Компрессия</div>
+                    <div class="task-text">Компрессор управляет динамикой. После сжатия выровняй громкость и сравни результат с исходником на одинаковом уровне.</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр</th><th>С чего начать</th><th>Что слушать</th></tr>
+                            <tr><td>Порог</td><td>Опускай до нужной степени уменьшения усиления</td><td>Как часто и насколько сильно компрессор срабатывает</td></tr>
+                            <tr><td>Соотношение</td><td>Для мягкого сжатия попробуй около 2:1</td><td>Насколько сильно уменьшаются пики выше порога</td></tr>
+                            <tr><td>Атака</td><td>Быстрая ловит транзиенты; медленная пропускает начальный удар</td><td>Остаётся ли атака или звук становится слишком мягким</td></tr>
+                            <tr><td>Восстановление</td><td>Подстрой под ритм и длительность сигнала</td><td>Нет ли заметного покачивания громкости и потери грува</td></tr>
+                            <tr><td>Колено</td><td>Мягкое — плавнее; жёсткое — резче</td><td>Насколько постепенно начинается сжатие</td></tr>
+                            <tr><td>Компенсация уровня</td><td>Осторожно верни потерянную громкость</td><td>Не стал ли обработанный сигнал просто громче исходного</td></tr>
+                        </table>
+                    </div>
+                    <div class="sub-title">Стартовые ориентиры</div>
+                    <ul class="check-list">
+                        <li>Вокал: умеренное сжатие, чтобы слова оставались впереди, а естественные акценты сохранялись.</li>
+                        <li>Бас: контролируй скачки нот; слишком быстрая атака может убрать читаемость.</li>
+                        <li>Групповая шина ударных: небольшое сжатие может склеить элементы, но не должно убирать удар бочки и малого барабана.</li>
+                        <li>Параллельная компрессия: смешай сильно сжатую копию с чистым сигналом, сохранив транзиенты исходника.</li>
+                    </ul>
+                    <div class="task-text">Слушай, не проседает ли грув, не выпячиваются ли шумы и не появляется ли чрезмерное покачивание громкости.</div>
+
+                    <div class="sub-title">5. Сатурация</div>
+                    <div class="task-text">Сатурация добавляет гармоники и может сделать звук плотнее или ярче. Начинай с небольшого уровня эффекта, сравнивай при одинаковой громкости и следи за пиками.</div>
+                    <ul class="check-list">
+                        <li>Лента: часто даёт мягкое уплотнение и округляет резкие атаки.</li>
+                        <li>Лампа: может добавить более заметные гармоники и ощущение присутствия.</li>
+                        <li>Тёплая аналоговая окраска: подходит для лёгкого изменения тембра; результат зависит от конкретного эффекта.</li>
+                        <li>Цифровое ограничение: даёт более резкое искажение и ограничение пиков.</li>
+                        <li>Перегиб и снижение разрядности: специальные эффекты для творческой обработки.</li>
+                    </ul>
+                    <div class="task-text">Регулятор смешивания позволяет подмешать обработанный сигнал к исходному. Автоматическую компенсацию громкости всё равно проверяй на слух.</div>
+
+                    <div class="sub-title">6. Реверберация и пространство</div>
+                    <div class="task-text">Реверберация добавляет ощущение помещения и глубину. Часто удобно использовать отдельную посылочную дорожку: так проще контролировать количество эффекта и не размывать исходный звук.</div>
+                    <div class="check-table-wrap">
+                        <table class="check-table">
+                            <tr><th>Параметр</th><th>Что делает</th><th>Что проверить</th></tr>
+                            <tr><td>Предзадержка</td><td>Отделяет прямой звук от начала хвоста</td><td>Остаётся ли атака разборчивой</td></tr>
+                            <tr><td>Длительность хвоста</td><td>Определяет, как долго звучит помещение</td><td>Не перекрывает ли хвост следующий удар или слово</td></tr>
+                            <tr><td>Размер</td><td>Меняет ощущение масштаба пространства</td><td>Подходит ли пространство источнику и аранжировке</td></tr>
+                            <tr><td>Затухание верхов</td><td>Определяет, как быстро исчезают высокие частоты в хвосте</td><td>Не становится ли хвост слишком тёмным или шипящим</td></tr>
+                            <tr><td>Срезы низа и верха</td><td>Ограничивают частоты, попадающие в эффект</td><td>Не накапливается ли низ и не мешает ли верх</td></tr>
+                            <tr><td>Сухой/обработанный</td><td>Задаёт соотношение исходника и эффекта</td><td>На посылочной дорожке обычно оставляют только эффект</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="sub-title">7. Финальная проверка</div>
+                    <ul class="check-list">
+                        <li>Послушай на тихой громкости: главный элемент должен оставаться понятным.</li>
+                        <li>Проверь микс в моно: важные элементы не должны пропадать.</li>
+                        <li>Если возможно, проверь на наушниках и колонках.</li>
+                        <li>Сделай перерыв и переслушай свежими ушами.</li>
+                        <li>Сравни с подходящим референсом при сопоставимой громкости.</li>
+                        <li>Оставь запас по уровню и избегай случайного клиппинга.</li>
+                    </ul>
+
+                    <div class="errors-block">
+                        <div class="sub-title">8. Частые ошибки</div>
+                        <ul class="check-list">
+                            <li>Слишком много низких частот на нескольких дорожках одновременно.</li>
+                            <li>Чрезмерное усиление частот вместо поиска причины проблемы.</li>
+                            <li>Компрессия только ради громкости, без контроля атаки и ритма.</li>
+                            <li>Слишком длинная или яркая реверберация, маскирующая основной сигнал.</li>
+                            <li>Сравнение обработанного и исходного сигнала при разной громкости.</li>
+                            <li>Попытка исправить эквалайзером проблемы аранжировки или исполнения.</li>
+                        </ul>
+                    </div>
+
+                    <div class="final-check"><b>Запомни:</b> цифры — только отправная точка. Принимай решения на слух, в контексте всего трека и на комфортной громкости.</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        if (window.Telegram && Telegram.WebApp) {
+            Telegram.WebApp.ready();
+            Telegram.WebApp.expand();
+        }
+
+        const header = document.getElementById('appHeader');
+        const backBtn = document.getElementById('backBtn');
+
+        setTimeout(() => { header.classList.add('course-mode'); }, 200);
+
+        backBtn.addEventListener('click', () => {
+            header.classList.remove('course-mode');
+            setTimeout(() => { window.location.href = 'index.html'; }, 400);
+        });
+
+        /* ===== Искры ===== */
+        (function initSparks() {
+            const container = document.getElementById('sparks');
+            const COUNT = 45;
+            for (let i = 0; i < COUNT; i++) {
+                const s = document.createElement('div');
+                s.className = 'spark' + (Math.random() < 0.18 ? ' big' : '');
+
+                const size = s.classList.contains('big')
+                    ? (4 + Math.random() * 4.5)
+                    : (1 + Math.random() * 1.8);
+
+                s.style.width  = size + 'px';
+                s.style.height = size + 'px';
+                s.style.left   = (Math.random() * 100) + 'vw';
+                s.style.bottom = (-10 - Math.random() * 40) + 'px';
+
+                const duration = 8 + Math.random() * 12;
+                s.style.animationDuration = duration + 's';
+                s.style.animationDelay    = (-Math.random() * duration) + 's';
+                s.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+
+                container.appendChild(s);
+            }
+        })();
+
+        /* ===== Аккордеоны ===== */
+        document.querySelectorAll('.check-accordion').forEach(acc => {
+            const header = acc.querySelector('.check-header');
+            header.addEventListener('click', () => acc.classList.toggle('open'));
+        });
+
+        document.querySelectorAll('.reveal').forEach((el, i) => {
+            el.style.animationDelay = `${0.15 + i * 0.05}s`;
+        });
+    </script>
+</body>
+</html>
