@@ -17,7 +17,7 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        
+
         body {
             background: #000;
             color: #e8e8e8;
@@ -27,47 +27,80 @@
             padding-bottom: 60px;
         }
 
-        /* Частицы */
-        .particles-bg {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 0; pointer-events: none; overflow: hidden;
+        .sparks {
+            position: fixed; inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
         }
-        .particle {
-            position: absolute; background: var(--accent); border-radius: 50%;
-            opacity: 0; animation: floatUp linear infinite;
+        .spark {
+            position: absolute;
+            border-radius: 50%;
+            background: #FFCC00;
+            box-shadow: 0 0 5px 1px rgba(255,204,0,0.6), 0 0 10px 2px rgba(255,170,0,0.25);
+            opacity: 0;
+            animation: sparkFloat linear infinite;
+            will-change: transform, opacity;
         }
-        @keyframes floatUp {
-            0% { transform: translateY(100vh) scale(0); opacity: 0; }
-            10% { opacity: 0.7; }
-            90% { opacity: 0.2; }
-            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        @keyframes sparkFloat {
+            0%   { transform: translate3d(0, 0, 0) scale(0.4); opacity: 0; }
+            10%  { opacity: 0.65; }
+            50%  { transform: translate3d(var(--drift, 0px), -50vh, 0) scale(1); opacity: 0.5; }
+            90%  { opacity: 0.22; }
+            100% { transform: translate3d(calc(var(--drift, 0px) * 1.6), -110vh, 0) scale(0.2); opacity: 0; }
         }
-        .particle:nth-child(1) { left: 5%; width: 3px; height: 3px; animation-duration: 14s; animation-delay: 0s; }
-        .particle:nth-child(2) { left: 12%; width: 2px; height: 2px; animation-duration: 17s; animation-delay: 1s; }
-        .particle:nth-child(3) { left: 18%; width: 4px; height: 4px; animation-duration: 12s; animation-delay: 3s; }
-        .particle:nth-child(4) { left: 25%; width: 2px; height: 2px; animation-duration: 20s; animation-delay: 0s; }
-        .particle:nth-child(5) { left: 32%; width: 5px; height: 5px; animation-duration: 15s; animation-delay: 2s; }
+        .spark.big {
+            background: radial-gradient(circle, #fff8cc 0%, #FFCC00 55%, rgba(255,204,0,0) 100%);
+            box-shadow: 0 0 12px 4px rgba(255,204,0,0.4);
+            animation-name: sparkFloatBig;
+        }
+        @keyframes sparkFloatBig {
+            0%   { transform: translate3d(0,0,0) scale(0.3); opacity: 0; }
+            15%  { opacity: 0.75; }
+            50%  { transform: translate3d(var(--drift, 0px), -45vh, 0) scale(1); opacity: 0.6; }
+            100% { transform: translate3d(calc(var(--drift, 0px) * 1.4), -105vh, 0) scale(0.3); opacity: 0; }
+        }
 
-        /* Header */
+        @media (prefers-reduced-motion: reduce) {
+            .spark { animation: none; opacity: 0.25; }
+        }
+
         .app-header {
             position: fixed; top: 0; left: 0; right: 0; height: 60px;
             background: rgba(0,0,0,0.8); backdrop-filter: blur(20px);
-            display: flex; align-items: center; justify-content: center;
+            display: flex; align-items: center; justify-content: space-between;
             padding: 0 16px; z-index: 100; border-bottom: 1px solid var(--border);
         }
         .logo { font-size: 1rem; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
         .logo span { color: var(--accent); }
 
-        /* Content */
+        .profile-btn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(255,204,0,0.12);
+            border: 1px solid rgba(255,204,0,0.35);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .profile-btn:active { transform: scale(0.92); }
+        .profile-btn svg {
+            width: 18px; height: 18px;
+            stroke: var(--accent);
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
         .content {
             padding: 80px 16px 40px;
             position: relative;
             z-index: 1;
         }
 
-        /* Карточка */
         .card {
-            border: 1px solid var(--border);
             border-radius: var(--radius);
             overflow: hidden;
             margin-bottom: 16px;
@@ -75,18 +108,18 @@
             cursor: pointer;
             position: relative;
             height: 220px;
+            border: 1px solid rgba(255,204,0,0.35);
+            box-shadow:
+                inset 0 1px 1px rgba(255,255,255,0.06),
+                0 0 16px rgba(255,204,0,0.14),
+                0 0 36px rgba(255,204,0,0.06);
         }
         .card:active { transform: scale(0.98); }
 
-        /* Градиентные фоны */
         .card-bg {
             width: 100%; height: 100%;
             position: absolute; top: 0; left: 0;
             z-index: 1;
-        }
-
-        .bg-vig {
-            background: linear-gradient(135deg, #1a0a0a 0%, #2d1015 40%, #1a0f14 100%);
         }
 
         .bg-ableton {
@@ -109,33 +142,47 @@
             background: linear-gradient(135deg, #2e0f2e 0%, #4e1b3a 40%, #3a1b4e 100%);
         }
 
-        /* Плашка с текстом */
+        .bg-hiphop {
+            background: linear-gradient(135deg, #101a2e 0%, #1c2f4e 40%, #1a2236 100%);
+        }
+
+        .bg-freetool {
+            background: linear-gradient(135deg, #1a1a0a 0%, #2e2a10 40%, #1a1a0f 100%);
+        }
+
+        .bg-checklists {
+            background: linear-gradient(135deg, #0a1a14 0%, #16302a 40%, #0f1f1a 100%);
+        }
+
+        .bg-chordlab {
+            background: linear-gradient(135deg, #141a2e 0%, #1e2a4a 40%, #0f1a2e 100%);
+        }
+
         .card-content {
-            position: absolute; 
+            position: absolute;
             bottom: 16px;
             left: 16px;
             right: 16px;
-            
+
             background: rgba(10, 10, 10, 0.55);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            
+
             border-radius: 14px;
             border: 1px solid rgba(255,255,255,0.08);
-            
+
             padding: 16px 18px;
-            
+
             z-index: 2;
         }
 
-        .card h3 { 
-            font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; color: #fff; 
+        .card h3 {
+            font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; color: #fff;
         }
-        .card p { 
-            font-size: 0.8rem; color: rgba(255,255,255,0.8); margin-bottom: 12px; line-height: 1.3; 
+        .card p {
+            font-size: 0.8rem; color: rgba(255,255,255,0.8); margin-bottom: 12px; line-height: 1.3;
         }
 
-        /* Кнопка внутри плашки */
         .card-btn {
             display: inline-block;
             background: var(--accent); color: #000; border: none;
@@ -146,7 +193,176 @@
         }
         .card-btn:active { transform: scale(0.95); }
 
-        /* ===== VIG Labs — Liquid Glass Icon ===== */
+        .vig-premium {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 20px;
+            padding: 22px 20px 20px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(255,204,0,0.35);
+            background: linear-gradient(135deg, #1a0a0a 0%, #2d1015 40%, #1a0f14 100%);
+            box-shadow:
+                inset 0 1px 1px rgba(255,255,255,0.08),
+                inset 0 -12px 24px rgba(0,0,0,0.35),
+                0 0 16px rgba(255,204,0,0.14),
+                0 0 36px rgba(255,204,0,0.06);
+        }
+        .vig-premium:active { transform: scale(0.98); }
+
+        .vig-premium::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.7;
+        }
+
+        .vig-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 2;
+        }
+        .vig-badge {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #000;
+            background: var(--accent);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .vig-stars {
+            display: flex;
+            gap: 3px;
+        }
+        .vig-stars span {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0.7;
+        }
+        .vig-stars span:nth-child(2) { opacity: 0.5; }
+        .vig-stars span:nth-child(3) { opacity: 0.3; }
+
+        .vig-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 2;
+        }
+        .vig-title span { color: var(--accent); }
+
+        .vig-desc {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.75);
+            line-height: 1.4;
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .vig-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 40px;
+            padding: 11px 22px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            z-index: 2;
+        }
+        .vig-cta:active { transform: scale(0.95); }
+        .vig-cta svg {
+            width: 14px; height: 14px;
+            stroke: #000;
+            stroke-width: 2.5;
+            fill: none;
+        }
+
+        .accordion {
+            margin-bottom: 16px;
+        }
+        .accordion-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 18px;
+            background: rgba(10,10,10,0.7);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .accordion-header:hover {
+            border-color: rgba(255,204,0,0.35);
+        }
+        .accordion-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .accordion-arrow {
+            width: 16px; height: 16px;
+            stroke: var(--accent);
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+        .accordion.open .accordion-arrow {
+            transform: rotate(180deg);
+        }
+
+        .accordion-body {
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            transition: max-height 0.45s ease, opacity 0.35s ease, margin 0.3s ease;
+        }
+        .accordion.open .accordion-body {
+            max-height: 2000px;
+            opacity: 1;
+            margin-top: 12px;
+            padding-bottom: 4px;
+        }
+
+        .accordion-body .card {
+            height: 180px;
+            margin-bottom: 12px;
+            opacity: 0;
+            transform: translateY(-12px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .accordion.open .accordion-body .card {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .accordion.open .accordion-body .card:nth-child(2) {
+            transition-delay: 0.08s;
+        }
+        .accordion.open .accordion-body .card:nth-child(3) {
+            transition-delay: 0.16s;
+        }
+
         .labs-section {
             margin-top: 32px;
             padding: 0 4px;
@@ -237,7 +453,6 @@
             color: var(--text-secondary);
         }
 
-        /* Компактная кнопка "Все каналы" внизу */
         .all-channels-link {
             display: flex;
             align-items: center;
@@ -257,7 +472,6 @@
             width: 16px; height: 16px; stroke: currentColor;
         }
 
-        /* Animations */
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(30px); }
             to { opacity: 1; transform: translateY(0); }
@@ -269,60 +483,121 @@
     </style>
 </head>
 <body>
-    <!-- Частицы -->
-    <div class="particles-bg">
-        <div class="particle"></div><div class="particle"></div><div class="particle"></div>
-        <div class="particle"></div><div class="particle"></div>
-    </div>
+    <div class="sparks" id="sparks"></div>
 
-    <!-- Header -->
     <header class="app-header">
         <div class="logo">VOICE INSIDE <span>GALAXY</span></div>
+        <button class="profile-btn" id="profileBtn" aria-label="Профиль">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+        </button>
     </header>
 
-    <!-- Home Page -->
     <main class="content" id="homePage">
-        <!-- VIG+ -->
-        <section class="card reveal" id="vigCard">
-            <div class="card-bg bg-vig"></div>
-            <div class="card-content">
-                <h3>VIG<span style="color: var(--accent);">+</span></h3>
-                <p>Закрытый канал с обучением по сведению и написанию музыки</p>
-                <button class="card-btn">Узнать больше</button>
+        <section class="vig-premium reveal" id="vigCard">
+            <div class="vig-top">
+                <span class="vig-badge">Подписка</span>
+                <div class="vig-stars"><span></span><span></span><span></span></div>
             </div>
+            <h2 class="vig-title">VIG<span>+</span></h2>
+            <p class="vig-desc">Закрытый канал с обучением по сведению и написанию музыки</p>
+            <button class="vig-cta">
+                Узнать больше
+                <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
         </section>
 
-        <!-- Ableton Live -->
-        <section class="card reveal" id="abletonCard">
-            <div class="card-bg bg-ableton"></div>
-            <div class="card-content">
-                <h3>Ableton Live с нуля</h3>
-                <p>Сделай свой первый трек</p>
-                <button class="card-btn">Узнать больше</button>
+        <div class="accordion reveal" id="coursesAccordion">
+            <div class="accordion-header">
+                <div class="accordion-title">VIG Курсы</div>
+                <svg class="accordion-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
             </div>
-        </section>
-
-        <!-- Mastering -->
-        <section class="card reveal" id="masteringCard">
-            <div class="card-bg bg-mastering"></div>
-            <div class="card-content">
-                <h3>Громкий и плотный микс</h3>
-                <p>Мини-курс по мастерингу</p>
-                <button class="card-btn">Узнать больше</button>
+            <div class="accordion-body">
+                <section class="card" id="abletonCard">
+                    <div class="card-bg bg-ableton"></div>
+                    <div class="card-content">
+                        <h3>Ableton Live с нуля</h3>
+                        <p>Сделай свой первый трек</p>
+                        <button class="card-btn">Узнать больше</button>
+                    </div>
+                </section>
+                <section class="card" id="masteringCard">
+                    <div class="card-bg bg-mastering"></div>
+                    <div class="card-content">
+                        <h3>Громкий и плотный микс</h3>
+                        <p>Мини-курс по мастерингу</p>
+                        <button class="card-btn">Узнать больше</button>
+                    </div>
+                </section>
             </div>
-        </section>
+        </div>
 
-        <!-- City Pop Drum Kit -->
-        <section class="card reveal" id="citypopCard">
-            <div class="card-bg bg-citypop"></div>
-            <div class="card-content">
-                <h3>City Pop Drum Kit</h3>
-                <p>Библиотека ударных в стиле City Pop</p>
-                <button class="card-btn">Узнать больше</button>
+        <div class="accordion reveal" id="samplesAccordion">
+            <div class="accordion-header">
+                <div class="accordion-title">Sample Packs</div>
+                <svg class="accordion-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
             </div>
-        </section>
+            <div class="accordion-body">
+                <section class="card" id="citypopCard">
+                    <div class="card-bg bg-citypop"></div>
+                    <div class="card-content">
+                        <h3>City Pop Drum Kit</h3>
+                        <p>Библиотека ударных в стиле City Pop</p>
+                        <button class="card-btn">Узнать больше</button>
+                    </div>
+                </section>
+                <section class="card" id="hiphopCard">
+                    <div class="card-bg bg-hiphop"></div>
+                    <div class="card-content">
+                        <h3>Hip-Hop Drum Kit</h3>
+                        <p>Библиотека ударных в стиле Hip-Hop</p>
+                        <button class="card-btn">Узнать больше</button>
+                    </div>
+                </section>
+            </div>
+        </div>
 
-        <!-- VIG Labs — Liquid Glass Icon -->
+        <div class="accordion reveal" id="freeAccordion">
+            <div class="accordion-header">
+                <div class="accordion-title">Бесплатно</div>
+                <svg class="accordion-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+            <div class="accordion-body">
+                <section class="card" id="bpmLabCard">
+                    <div class="card-bg bg-freetool"></div>
+                    <div class="card-content">
+                        <h3>Калькулятор</h3>
+                        <p>Посчитай реверб, дилей, питч и BPM</p>
+                        <button class="card-btn">Открыть</button>
+                    </div>
+                </section>
+                <section class="card" id="checklistsCard">
+                    <div class="card-bg bg-checklists"></div>
+                    <div class="card-content">
+                        <h3>Чек-Листы</h3>
+                        <p>Шпаргалки по сведению, мастерингу и не только</p>
+                        <button class="card-btn">Открыть</button>
+                    </div>
+                </section>
+                <section class="card" id="chordLabCard">
+                    <div class="card-bg bg-chordlab"></div>
+                    <div class="card-content">
+                        <h3>Идеи и аккорды</h3>
+                        <p>Аккорды по тональности и генератор идей для трека</p>
+                        <button class="card-btn">Открыть</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+
         <section class="labs-section reveal">
             <div class="labs-header">
                 <span class="labs-title">VIG Labs</span>
@@ -339,7 +614,6 @@
             </div>
         </section>
 
-        <!-- Все каналы (компактная ссылка внизу) -->
         <a class="all-channels-link reveal" id="allChannelsLink">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
@@ -352,32 +626,75 @@
 
     <script src="links.js"></script>
     <script src="data.js"></script>
-    
+
     <script>
         if (window.Telegram && Telegram.WebApp) {
             Telegram.WebApp.ready();
             Telegram.WebApp.expand();
         }
 
-        function initHomePage() {
-            document.getElementById('vigCard').onclick = () => {
-                window.location.href = `course.html?id=vig-subscription`;
-            };
-            document.getElementById('abletonCard').onclick = () => {
-                window.location.href = `course.html?id=ableton-live`;
-            };
-            document.getElementById('masteringCard').onclick = () => {
-                window.location.href = `course.html?id=mastering`;
-            };
-            document.getElementById('citypopCard').onclick = () => {
-                window.location.href = `course.html?id=city-pop-drum-kit`;
-            };
-            document.getElementById('allChannelsLink').onclick = () => {
-                window.open(LINKS.allChannels, '_blank');
-            };
+        (function initSparks() {
+            const container = document.getElementById('sparks');
+            const COUNT = 45;
+            for (let i = 0; i < COUNT; i++) {
+                const s = document.createElement('div');
+                s.className = 'spark' + (Math.random() < 0.18 ? ' big' : '');
+
+                const size = s.classList.contains('big')
+                    ? (4 + Math.random() * 4.5)
+                    : (1 + Math.random() * 1.8);
+
+                s.style.width  = size + 'px';
+                s.style.height = size + 'px';
+                s.style.left   = (Math.random() * 100) + 'vw';
+                s.style.bottom = (-10 - Math.random() * 40) + 'px';
+
+                const duration = 8 + Math.random() * 12;
+                s.style.animationDuration = duration + 's';
+                s.style.animationDelay    = (-Math.random() * duration) + 's';
+                s.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+
+                container.appendChild(s);
+            }
+        })();
+
+        document.querySelectorAll('.accordion').forEach(acc => {
+            const header = acc.querySelector('.accordion-header');
+            header.addEventListener('click', () => acc.classList.toggle('open'));
+        });
+
+        function bindCard(cardId, url) {
+            const card = document.getElementById(cardId);
+            if (!card) return;
+            card.addEventListener('click', () => { window.location.href = url; });
+            const btn = card.querySelector('.card-btn, .vig-cta');
+            if (btn) {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    window.location.href = url;
+                });
+            }
         }
 
-        initHomePage();
+        bindCard('vigCard', 'course.html?id=vig-subscription');
+        bindCard('abletonCard', 'course.html?id=ableton-live');
+        bindCard('masteringCard', 'course.html?id=mastering');
+        bindCard('citypopCard', 'course.html?id=city-pop-drum-kit');
+        bindCard('hiphopCard', 'course.html?id=hip-hop-drum-kit');
+        bindCard('bpmLabCard', 'free.html');
+        bindCard('checklistsCard', 'checklists.html');
+        bindCard('chordLabCard', 'chordlab.html');
+
+        document.getElementById('allChannelsLink').onclick = () => {
+            window.open(LINKS.allChannels, '_blank');
+        };
+
+        const profileBtn = document.getElementById('profileBtn');
+        if (profileBtn) {
+            profileBtn.addEventListener('click', () => {
+                window.location.href = 'profile.html';
+            });
+        }
     </script>
 </body>
 </html>
