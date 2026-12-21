@@ -166,6 +166,7 @@ const PRODUCTS = [
     type: 'drumkit',
     price: 490,
     cover: 'img/ECF421F2-B16A-4B8D-9CF9-7111EEF88FF2.jpeg',
+    audio: 'audio/city-pop-drum-kit/demo.mp3',
     shortDesc: 'Библиотека ударных в стиле City Pop',
     fullDesc: 'Мы собрали универсальный набор ударных, который не ограничивается одним жанром. Звуки отлично ложатся в Pop, Synth-Pop, Synthwave, Funk, Indie и даже Rap.',
     details: [
@@ -182,10 +183,33 @@ const PRODUCTS = [
     linkKey: 'cityPopDrumKit'
   },
   {
+    id: 'hip-hop-drum-kit',
+    name: 'Hip-Hop Drum Kit',
+    type: 'drumkit',
+    price: 490,
+    cover: 'img/hiphop.png',
+    audio: 'audio/hip-hop-drum-kit/demohh.mp3',
+    shortDesc: 'Библиотека ударных в стиле Hip-Hop',
+    fullDesc: 'Универсальный набор ударных для Hip-Hop, Trap и Lo-Fi: мощные кики, хрустящие снейры, перкуссия и готовые лупы. Внутри — чистые и обработанные версии каждого звука, чтобы быстро собрать грув и не утонуть в обработке.',
+    details: [
+      'Внутри — чистые и обработанные версии каждого звука',
+      'Обработанные — с характером, сатурацией и ревербом',
+      'Чистые — сухие, для тех, кто хочет настроить всё сам'
+    ],
+    includes: [
+      'Kicks: 15 чистых и 15 с эффектами',
+      'Snares: 14 чистых и 14 с эффектами',
+      'Hi-Hats: 20 чистых и 20 с эффектами',
+      'Percussion: 12 чистых и 12 с эффектами',
+      'Каждый звук уже готов к использованию в вашем проекте'
+    ],
+    linkKey: 'hipHopDrumKit'
+  },
+  {
     id: 'vig-labs',
     name: 'VIG Labs',
     type: 'labs',
-    price: 990, 
+    price: 990,
     priceLabel: '990 ₽',
     cover: 'img/Lab.png',
     shortDesc: 'Интерактивный курс по сведению вокала',
