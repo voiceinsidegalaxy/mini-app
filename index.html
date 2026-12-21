@@ -154,10 +154,6 @@
             background: linear-gradient(135deg, #0a1a14 0%, #16302a 40%, #0f1f1a 100%);
         }
 
-        .bg-chordlab {
-            background: linear-gradient(135deg, #141a2e 0%, #1e2a4a 40%, #0f1a2e 100%);
-        }
-
         .card-content {
             position: absolute;
             bottom: 16px;
@@ -587,14 +583,6 @@
                         <button class="card-btn">Открыть</button>
                     </div>
                 </section>
-                <section class="card" id="chordLabCard">
-                    <div class="card-bg bg-chordlab"></div>
-                    <div class="card-content">
-                        <h3>Идеи и аккорды</h3>
-                        <p>Аккорды по тональности и генератор идей для трека</p>
-                        <button class="card-btn">Открыть</button>
-                    </div>
-                </section>
             </div>
         </div>
 
@@ -683,7 +671,6 @@
         bindCard('hiphopCard', 'course.html?id=hip-hop-drum-kit');
         bindCard('bpmLabCard', 'free.html');
         bindCard('checklistsCard', 'checklists.html');
-        bindCard('chordLabCard', 'chordlab.html');
 
         document.getElementById('allChannelsLink').onclick = () => {
             window.open(LINKS.allChannels, '_blank');
