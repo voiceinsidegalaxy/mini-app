@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Профиль — Voice Inside Galaxy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --accent: #FFCC00;
+            --border: #1a1a1a;
+            --bg-card: rgba(10,10,10,0.7);
+            --text-secondary: #888;
+            --radius: 20px;
+            --radius-sm: 14px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: #000;
+            color: #e8e8e8;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* ===== Слой искр ===== */
+        .sparks {
+            position: fixed; inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .spark {
+            position: absolute;
+            border-radius: 50%;
+            background: #FFCC00;
+            box-shadow: 0 0 5px 1px rgba(255,204,0,0.6), 0 0 10px 2px rgba(255,170,0,0.25);
+            opacity: 0;
+            animation: sparkFloat linear infinite;
+            will-change: transform, opacity;
+        }
+        @keyframes sparkFloat {
+            0%   { transform: translate3d(0, 0, 0) scale(0.4); opacity: 0; }
+            10%  { opacity: 0.65; }
+            50%  { transform: translate3d(var(--drift, 0px), -50vh, 0) scale(1); opacity: 0.5; }
+            90%  { opacity: 0.22; }
+            100% { transform: translate3d(calc(var(--drift, 0px) * 1.6), -110vh, 0) scale(0.2); opacity: 0; }
+        }
+        .spark.big {
+            background: radial-gradient(circle, #fff8cc 0%, #FFCC00 55%, rgba(255,204,0,0) 100%);
+            box-shadow: 0 0 12px 4px rgba(255,204,0,0.4);
+            animation-name: sparkFloatBig;
+        }
+        @keyframes sparkFloatBig {
+            0%   { transform: translate3d(0,0,0) scale(0.3); opacity: 0; }
+            15%  { opacity: 0.75; }
+            50%  { transform: translate3d(var(--drift, 0px), -45vh, 0) scale(1); opacity: 0.6; }
+            100% { transform: translate3d(calc(var(--drift, 0px) * 1.4), -105vh, 0) scale(0.3); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .spark { animation: none; opacity: 0.25; }
+        }
+
+        /* Header */
+        .app-header {
+            position: fixed; top: 0; left: 0; right: 0; height: 60px;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(20px);
+            display: flex; align-items: center;
+            padding: 0 16px; z-index: 100; border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .back-btn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: none;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+            z-index: 10;
+        }
+        .back-btn:active { transform: scale(0.9); }
+        .back-btn svg {
+            width: 20px; height: 20px;
+            stroke: #000;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .logo-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+        }
+        .logo {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            position: relative;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .logo .full-text {
+            display: inline;
+            transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .logo .short-text {
+            display: inline;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .logo .short-text span { color: var(--accent); }
+        .logo .full-text span { color: var(--accent); }
+
+        .app-header.course-mode .logo { transform: translateX(40px); }
+        .app-header.course-mode .logo .full-text { opacity: 0; transform: translateX(20px); }
+        .app-header.course-mode .logo .short-text { opacity: 1; transform: translate(-50%, -50%); }
+
+        /* Content */
+        .content {
+            padding: 80px 16px 40px;
+            position: relative;
+            z-index: 1;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .page-header { margin-bottom: 20px; }
+        .page-header .tool-tag {
+            display: inline-block;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #000;
+            background: var(--accent);
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .page-header p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* ===== Карточка пользователя ===== */
+        .user-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,204,0,0.28);
+            border-radius: var(--radius);
+            padding: 18px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow:
+                inset 0 1px 1px rgba(255,255,255,0.06),
+                0 0 16px rgba(255,204,0,0.10),
+                0 0 36px rgba(255,204,0,0.05);
+        }
+        .user-avatar {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #000;
+            flex-shrink: 0;
+        }
+        .user-info { flex: 1; min-width: 0; }
+        .user-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .user-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* ===== Покупки ===== */
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 0 0 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding-bottom: 8px;
+        }
+
+        .purchases-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .purchase-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,204,0,0.28);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            box-shadow:
+                inset 0 1px 1px rgba(255,255,255,0.06),
+                0 0 16px rgba(255,204,0,0.10),
+                0 0 36px rgba(255,204,0,0.05);
+        }
+        .purchase-card:active { transform: scale(0.98); }
+
+        .purchase-icon {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            background: rgba(255,204,0,0.12);
+            border: 1px solid rgba(255,204,0,0.25);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .purchase-icon svg {
+            width: 22px; height: 22px;
+            stroke: var(--accent);
+            stroke-width: 2;
+            fill: none;
+        }
+        .purchase-info { flex: 1; min-width: 0; }
+        .purchase-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+        .purchase-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .purchase-arrow {
+            width: 16px; height: 16px;
+            stroke: var(--accent);
+            stroke-width: 2.5;
+            fill: none;
+            flex-shrink: 0;
+        }
+
+        .empty-state {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px dashed rgba(255,204,0,0.25);
+            border-radius: var(--radius);
+            padding: 26px 18px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        /* ===== Поддержка ===== */
+        .support-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,204,0,0.28);
+            border-radius: var(--radius);
+            padding: 18px 16px;
+            margin-top: 8px;
+            box-shadow:
+                inset 0 1px 1px rgba(255,255,255,0.06),
+                0 0 16px rgba(255,204,0,0.10),
+                0 0 36px rgba(255,204,0,0.05);
+        }
+        .support-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+        .support-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+        .support-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 40px;
+            padding: 12px 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .support-btn:active { transform: scale(0.96); }
+        .support-btn svg {
+            width: 16px; height: 16px;
+            stroke: #000;
+            stroke-width: 2.5;
+            fill: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .reveal {
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="sparks" id="sparks"></div>
+
+    <header class="app-header" id="appHeader">
+        <button class="back-btn" id="backBtn" aria-label="Назад">
+            <svg viewBox="0 0 24 24">
+                <path d="M19 12H5"></path>
+                <path d="m12 19-7-7 7-7"></path>
+            </svg>
+        </button>
+        <div class="logo-wrapper">
+            <div class="logo">
+                <span class="full-text">VOICE INSIDE <span>GALAXY</span></span>
+                <span class="short-text">VIG<span>+</span></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="content" id="profileContent">
+        <div class="loading">Загрузка профиля...</div>
+    </main>
+
+    <script src="data.js"></script>
+
+    <script>
+        if (window.Telegram && Telegram.WebApp) {
+            Telegram.WebApp.ready();
+            Telegram.WebApp.expand();
+        }
+
+        const SERVER_URL = 'https://server-app-03u8.onrender.com';
+        const SUPPORT_URL = 'https://t.me/vigsupport';
+
+        const header = document.getElementById('appHeader');
+        const backBtn = document.getElementById('backBtn');
+
+        setTimeout(() => { header.classList.add('course-mode'); }, 200);
+
+        backBtn.addEventListener('click', () => {
+            header.classList.remove('course-mode');
+            setTimeout(() => { window.location.href = 'index.html'; }, 400);
+        });
+
+        /* ===== Искры ===== */
+        (function initSparks() {
+            const container = document.getElementById('sparks');
+            const COUNT = 45;
+            for (let i = 0; i < COUNT; i++) {
+                const s = document.createElement('div');
+                s.className = 'spark' + (Math.random() < 0.18 ? ' big' : '');
+
+                const size = s.classList.contains('big')
+                    ? (4 + Math.random() * 4.5)
+                    : (1 + Math.random() * 1.8);
+
+                s.style.width  = size + 'px';
+                s.style.height = size + 'px';
+                s.style.left   = (Math.random() * 100) + 'vw';
+                s.style.bottom = (-10 - Math.random() * 40) + 'px';
+
+                const duration = 8 + Math.random() * 12;
+                s.style.animationDuration = duration + 's';
+                s.style.animationDelay    = (-Math.random() * duration) + 's';
+                s.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+
+                container.appendChild(s);
+            }
+        })();
+
+        /* ===== Авторизация через Telegram ===== */
+        async function authorizeTelegram() {
+            const tg = window.Telegram?.WebApp;
+            if (!tg) return { ok: false, error: 'not_telegram' };
+
+            const initData = tg.initData;
+            if (!initData) return { ok: false, error: 'no_init_data' };
+
+            try {
+                const r = await fetch(`${SERVER_URL}/auth/telegram`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ initData })
+                });
+                const d = await r.json();
+                if (d.success) return { ok: true, user: d.user };
+                return { ok: false, error: d.error || 'auth_failed' };
+            } catch (e) {
+                return { ok: false, error: 'network' };
+            }
+        }
+
+        async function loadPurchases() {
+            try {
+                const r = await fetch(`${SERVER_URL}/my-purchases`, {
+                    credentials: 'include'
+                });
+                const d = await r.json();
+                if (d.success && Array.isArray(d.purchases)) return d.purchases;
+                return [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function getProductById(id) {
+            if (typeof PRODUCTS === 'undefined') return null;
+            return PRODUCTS.find(p => p.id === id) || null;
+        }
+
+        function renderProfile(user, purchases) {
+            const container = document.getElementById('profileContent');
+
+            const initial = (user.name || user.first_name || user.username || 'V').charAt(0).toUpperCase();
+            const metaParts = [];
+            if (user.username) metaParts.push('@' + user.username);
+            if (user.id) metaParts.push('ID: ' + user.id);
+
+            let purchasesHtml = '';
+            if (purchases.length === 0) {
+                purchasesHtml = `
+                    <div class="empty-state">
+                        У тебя пока нет покупок<br>
+                        Загляни в раздел «Магазин» на главной — там курсы, сэмпл-паки и подписка
+                    </div>
+                `;
+            } else {
+                purchasesHtml = '<div class="purchases-list">';
+                purchases.forEach(p => {
+                    const prod = getProductById(p.productId) || {
+                        name: p.name || p.productId,
+                        shortDesc: p.description || ''
+                    };
+                    purchasesHtml += `
+                        <div class="purchase-card" data-id="${p.productId}">
+                            <div class="purchase-icon">
+                                <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                            </div>
+                            <div class="purchase-info">
+                                <div class="purchase-name">${prod.name}</div>
+                                <div class="purchase-desc">${prod.shortDesc || ''}</div>
+                            </div>
+                            <svg class="purchase-arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </div>
+                    `;
+                });
+                purchasesHtml += '</div>';
+            }
+
+            container.innerHTML = `
+                <div class="page-header reveal">
+                    <span class="tool-tag">PROFILE</span>
+                    <h1>Личный кабинет</h1>
+                    <p>Твои покупки и поддержка</p>
+                </div>
+
+                <section class="user-card reveal">
+                    <div class="user-avatar">${initial}</div>
+                    <div class="user-info">
+                        <div class="user-name">${user.name || user.first_name || 'Пользователь'}</div>
+                        <div class="user-meta">${metaParts.join(' · ')}</div>
+                    </div>
+                </section>
+
+                <div class="section-title reveal">Мои покупки</div>
+                <section class="reveal">${purchasesHtml}</section>
+
+                <div class="section-title reveal" style="margin-top:24px;">Поддержка</div>
+                <section class="support-card reveal">
+                    <div class="support-title">Есть вопрос?</div>
+                    <div class="support-text">Напиши нам в Telegram — поможем с покупкой, доступом или любым вопросом по обучению</div>
+                    <button class="support-btn" id="supportBtn">
+                        Написать в поддержку
+                        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </section>
+            `;
+
+            document.querySelectorAll('.purchase-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = card.dataset.id;
+                    if (id === 'vig-labs') {
+                        window.location.href = 'course.html?id=vig-labs';
+                    } else {
+                        window.location.href = `course.html?id=${id}`;
+                    }
+                });
+            });
+
+            const supportBtn = document.getElementById('supportBtn');
+            if (supportBtn) {
+                supportBtn.addEventListener('click', () => {
+                    if (window.Telegram?.WebApp?.openTelegramLink) {
+                        Telegram.WebApp.openTelegramLink(SUPPORT_URL);
+                    } else {
+                        window.open(SUPPORT_URL, '_blank');
+                    }
+                });
+            }
+
+            document.querySelectorAll('.reveal').forEach((el, i) => {
+                el.style.animationDelay = `${0.15 + i * 0.08}s`;
+            });
+        }
+
+        function renderError(error) {
+            const container = document.getElementById('profileContent');
+            let message = 'Не удалось загрузить профиль';
+
+            if (error === 'not_telegram') {
+                message = 'Открой этот раздел через Telegram — тогда мы сможем тебя узнать и показать покупки';
+            } else if (error === 'no_init_data') {
+                message = 'Telegram не передал данные пользователя — попробуй перезапустить приложение';
+            } else if (error === 'network') {
+                message = 'Сервер недоступен — проверь соединение и попробуй ещё раз';
+            }
+
+            container.innerHTML = `
+                <div class="page-header reveal">
+                    <span class="tool-tag">PROFILE</span>
+                    <h1>Личный кабинет</h1>
+                    <p>Твои покупки и поддержка</p>
+                </div>
+                <div class="empty-state reveal">${message}</div>
+                <section class="support-card reveal">
+                    <div class="support-title">Есть вопрос?</div>
+                    <div class="support-text">Напиши нам в Telegram — поможем с покупкой, доступом или любым вопросом по обучению</div>
+                    <button class="support-btn" id="supportBtn">
+                        Написать в поддержку
+                        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </section>
+            `;
+
+            const supportBtn = document.getElementById('supportBtn');
+            if (supportBtn) {
+                supportBtn.addEventListener('click', () => {
+                    if (window.Telegram?.WebApp?.openTelegramLink) {
+                        Telegram.WebApp.openTelegramLink(SUPPORT_URL);
+                    } else {
+                        window.open(SUPPORT_URL, '_blank');
+                    }
+                });
+            }
+
+            document.querySelectorAll('.reveal').forEach((el, i) => {
+                el.style.animationDelay = `${0.15 + i * 0.08}s`;
+            });
+        }
+
+        async function initProfile() {
+            const auth = await authorizeTelegram();
+            if (!auth.ok) {
+                renderError(auth.error);
+                return;
+            }
+
+            const purchases = await loadPurchases();
+            renderProfile(auth.user, purchases);
+        }
+
+        initProfile();
+    </script>
+</body>
+</html>
