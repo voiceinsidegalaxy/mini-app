@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Калькулятор — Voice Inside Galaxy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --accent: #FFCC00;
+            --border: #1a1a1a;
+            --bg-card: rgba(10,10,10,0.7);
+            --text-secondary: #888;
+            --radius: 20px;
+            --radius-sm: 14px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: #000;
+            color: #e8e8e8;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* ===== Слой искр ===== */
+        .sparks {
+            position: fixed; inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .spark {
+            position: absolute;
+            border-radius: 50%;
+            background: #FFCC00;
+            box-shadow: 0 0 5px 1px rgba(255,204,0,0.6), 0 0 10px 2px rgba(255,170,0,0.25);
+            opacity: 0;
+            animation: sparkFloat linear infinite;
+            will-change: transform, opacity;
+        }
+        @keyframes sparkFloat {
+            0%   { transform: translate3d(0, 0, 0) scale(0.4); opacity: 0; }
+            10%  { opacity: 0.65; }
+            50%  { transform: translate3d(var(--drift, 0px), -50vh, 0) scale(1); opacity: 0.5; }
+            90%  { opacity: 0.22; }
+            100% { transform: translate3d(calc(var(--drift, 0px) * 1.6), -110vh, 0) scale(0.2); opacity: 0; }
+        }
+        .spark.big {
+            background: radial-gradient(circle, #fff8cc 0%, #FFCC00 55%, rgba(255,204,0,0) 100%);
+            box-shadow: 0 0 12px 4px rgba(255,204,0,0.4);
+            animation-name: sparkFloatBig;
+        }
+        @keyframes sparkFloatBig {
+            0%   { transform: translate3d(0,0,0) scale(0.3); opacity: 0; }
+            15%  { opacity: 0.75; }
+            50%  { transform: translate3d(var(--drift, 0px), -45vh, 0) scale(1); opacity: 0.6; }
+            100% { transform: translate3d(calc(var(--drift, 0px) * 1.4), -105vh, 0) scale(0.3); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .spark { animation: none; opacity: 0.25; }
+        }
+
+        /* Header */
+        .app-header {
+            position: fixed; top: 0; left: 0; right: 0; height: 60px;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(20px);
+            display: flex; align-items: center;
+            padding: 0 16px; z-index: 100; border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .back-btn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: none;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+            z-index: 10;
+        }
+        .back-btn:active { transform: scale(0.9); }
+        .back-btn svg {
+            width: 20px; height: 20px;
+            stroke: #000;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .logo-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+        }
+        .logo {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            position: relative;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .logo .full-text {
+            display: inline;
+            transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .logo .short-text {
+            display: inline;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .logo .short-text span { color: var(--accent); }
+        .logo .full-text span { color: var(--accent); }
+
+        .app-header.course-mode .logo { transform: translateX(40px); }
+        .app-header.course-mode .logo .full-text { opacity: 0; transform: translateX(20px); }
+        .app-header.course-mode .logo .short-text { opacity: 1; transform: translate(-50%, -50%); }
+
+        /* Content */
+        .content {
+            padding: 80px 16px 40px;
+            position: relative;
+            z-index: 1;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .tool-header { margin-bottom: 20px; }
+        .tool-header .tool-tag {
+            display: inline-block;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #000;
+            background: var(--accent);
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        .tool-header h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .tool-header p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Секции инструмента */
+        .vig-section {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,204,0,0.28);
+            border-radius: var(--radius);
+            padding: 18px 16px;
+            margin-bottom: 16px;
+            box-shadow:
+                inset 0 1px 1px rgba(255,255,255,0.06),
+                0 0 16px rgba(255,204,0,0.10),
+                0 0 36px rgba(255,204,0,0.05);
+        }
+        .vig-section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 0 0 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding-bottom: 8px;
+        }
+
+        .vig-field { margin-bottom: 10px; }
+        .vig-field label {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .vig-input, .vig-select {
+            width: 100%;
+            background: rgba(0,0,0,0.35);
+            border: 1px solid #2a2a2a;
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            outline: none;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        .vig-input:focus, .vig-select:focus { border-color: var(--accent); }
+
+        .vig-result-box {
+            background: rgba(255,204,0,0.05);
+            border: 1px solid rgba(255,204,0,0.12);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        .vig-res-label {
+            font-size: 0.62rem;
+            color: #aa9944;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .vig-res-val {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin: 4px 0;
+        }
+        .vig-hint {
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .vig-table-wrap { overflow-x: auto; }
+        .vig-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+        .vig-table td { padding: 8px 4px; border-bottom: 1px solid #222; }
+        .vig-table td:last-child { text-align: right; color: var(--accent); font-weight: 600; }
+
+        .vig-row { display: flex; gap: 10px; }
+        .vig-row > * { flex: 1; }
+        .vig-result-mini {
+            flex: 1;
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+        .vig-res-val-sm {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        .tap-display { text-align: center; margin-bottom: 12px; }
+        #tapBpmVal {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: var(--accent);
+            line-height: 1;
+        }
+        .tap-display small {
+            display: block;
+            color: #666;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+
+        .vig-btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 40px;
+            padding: 12px 16px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .vig-btn:active { transform: scale(0.97); }
+        .vig-btn-full { width: 100%; }
+        .vig-btn-sec {
+            background: transparent;
+            border: 1px solid #333;
+            color: #ccc;
+        }
+        .vig-btn-sec:hover { border-color: var(--accent); color: var(--accent); }
+
+        .tap-play-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 12px;
+        }
+        .tap-play-row .vig-input { flex: 1; }
+        .tap-play-row .vig-btn { flex-shrink: 0; }
+
+        .metro-dot-wrap { display: flex; justify-content: center; margin: 12px 0 4px; }
+        .metro-dot {
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            background: #333;
+            transition: 0.1s;
+        }
+        .metro-dot.active {
+            background: var(--accent);
+            box-shadow: 0 0 15px var(--accent);
+            transform: scale(1.2);
+        }
+
+        .reveal { animation: fadeInUp 0.6s ease forwards; opacity: 0; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="sparks" id="sparks"></div>
+
+    <header class="app-header" id="appHeader">
+        <button class="back-btn" id="backBtn" aria-label="Назад">
+            <svg viewBox="0 0 24 24">
+                <path d="M19 12H5"></path>
+                <path d="m12 19-7-7 7-7"></path>
+            </svg>
+        </button>
+        <div class="logo-wrapper">
+            <div class="logo">
+                <span class="full-text">VOICE INSIDE <span>GALAXY</span></span>
+                <span class="short-text">VIG<span>+</span></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="content">
+        <div class="tool-header reveal">
+            <span class="tool-tag">FREE TOOL</span>
+            <h1>Калькулятор</h1>
+            <p>Delay, Reverb, Pitch и BPM Tap — быстрые расчёты для продакшна</p>
+        </div>
+
+        <!-- 01. DELAY -->
+        <section class="vig-section reveal">
+            <h2 class="vig-section-title">01 / Delay Calculator</h2>
+            <div class="vig-field">
+                <label>BPM Project</label>
+                <input type="number" id="delayBpm" value="140" min="20" max="300" step="1" class="vig-input" oninput="calcDelay()">
+            </div>
+            <div class="vig-table-wrap">
+                <table class="vig-table" id="delayTable"></table>
+            </div>
+        </section>
+
+        <!-- 02. REVERB -->
+        <section class="vig-section reveal">
+            <h2 class="vig-section-title">02 / Reverb Guide</h2>
+            <div class="vig-field">
+                <label>BPM Project</label>
+                <input type="number" id="reverbBpm" value="120" min="20" max="300" step="1" class="vig-input" oninput="calcReverb()">
+            </div>
+            <div class="vig-row">
+                <div class="vig-field">
+                    <label>Pre-Delay</label>
+                    <select id="preDivision" class="vig-select" onchange="calcReverb()">
+                        <option value="0.125">1/32</option>
+                        <option value="0.25">1/16</option>
+                        <option value="0.5">1/8</option>
+                        <option value="0.75">1/8 Dot</option>
+                        <option value="1" selected>1/4</option>
+                    </select>
+                </div>
+                <div class="vig-field">
+                    <label>Decay</label>
+                    <select id="decayDivision" class="vig-select" onchange="calcReverb()">
+                        <option value="1">1 Beat</option>
+                        <option value="2" selected>2 Beats</option>
+                        <option value="4">4 Beats</option>
+                    </select>
+                </div>
+            </div>
+            <div class="vig-row">
+                <div class="vig-result-mini">
+                    <span class="vig-res-label">Pre</span>
+                    <span class="vig-res-val-sm" id="preResult">125ms</span>
+                </div>
+                <div class="vig-result-mini">
+                    <span class="vig-res-label">Decay</span>
+                    <span class="vig-res-val-sm" id="decayResult">1000ms</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 03. PITCH -->
+        <section class="vig-section reveal">
+            <h2 class="vig-section-title">03 / Pitch Shift</h2>
+            <div class="vig-row">
+                <div class="vig-field">
+                    <label>From</label>
+                    <select id="keyFrom" class="vig-select" onchange="calcPitch()"></select>
+                </div>
+                <div class="vig-field">
+                    <label>To</label>
+                    <select id="keyTo" class="vig-select" onchange="calcPitch()"></select>
+                </div>
+            </div>
+            <div class="vig-result-box">
+                <div class="vig-res-label">Transpose</div>
+                <div class="vig-res-val" id="pitchResult">+4 st</div>
+                <small id="pitchDetail" class="vig-hint">F → A · +400 ct</small>
+            </div>
+        </section>
+
+        <!-- 04. BPM TAP + PLAY -->
+        <section class="vig-section reveal">
+            <h2 class="vig-section-title">04 / BPM Tap</h2>
+            <div class="tap-display">
+                <span id="tapBpmVal">---</span>
+                <small>BPM</small>
+            </div>
+            <button class="vig-btn vig-btn-full" id="tapButton">TAP TEMPO</button>
+            <div class="vig-row" style="margin-top:10px; gap:8px;">
+                <button class="vig-btn vig-btn-sec" onclick="resetTap()">Reset</button>
+                <button class="vig-btn vig-btn-sec" onclick="setTapBpm(120)">120</button>
+            </div>
+            <p class="vig-hint" id="tapInfo">Нажми в ритм</p>
+
+            <div class="tap-play-row">
+                <input type="number" id="playBpm" value="120" min="20" max="300" step="1" class="vig-input" placeholder="BPM">
+                <button class="vig-btn" id="playBtn" onclick="togglePlay()">▶︎ PLAY</button>
+            </div>
+            <div class="metro-dot-wrap">
+                <div class="metro-dot" id="metroDot"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        if (window.Telegram && Telegram.WebApp) {
+            Telegram.WebApp.ready();
+            Telegram.WebApp.expand();
+        }
+
+        const header = document.getElementById('appHeader');
+        const backBtn = document.getElementById('backBtn');
+
+        setTimeout(() => { header.classList.add('course-mode'); }, 200);
+
+        backBtn.addEventListener('click', () => {
+            header.classList.remove('course-mode');
+            setTimeout(() => { window.location.href = 'index.html'; }, 400);
+        });
+
+        /* ===== Искры ===== */
+        (function initSparks() {
+            const container = document.getElementById('sparks');
+            const COUNT = 45;
+            for (let i = 0; i < COUNT; i++) {
+                const s = document.createElement('div');
+                s.className = 'spark' + (Math.random() < 0.18 ? ' big' : '');
+
+                const size = s.classList.contains('big')
+                    ? (4 + Math.random() * 4.5)
+                    : (1 + Math.random() * 1.8);
+
+                s.style.width  = size + 'px';
+                s.style.height = size + 'px';
+                s.style.left   = (Math.random() * 100) + 'vw';
+                s.style.bottom = (-10 - Math.random() * 40) + 'px';
+
+                const duration = 8 + Math.random() * 12;
+                s.style.animationDuration = duration + 's';
+                s.style.animationDelay    = (-Math.random() * duration) + 's';
+                s.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+
+                container.appendChild(s);
+            }
+        })();
+
+        /* ===== Delay ===== */
+        function calcDelay() {
+            const bpm = Number(document.getElementById("delayBpm").value);
+            const table = document.getElementById("delayTable");
+            if (!bpm || bpm <= 0) { table.innerHTML = ""; return; }
+            const beat = 60000 / bpm;
+            const vals = [
+                ["1/4", beat],
+                ["1/8", beat / 2],
+                ["1/16", beat / 4],
+                ["1/8T", beat / 3],
+                ["1/4D", beat * 1.5]
+            ];
+            table.innerHTML = vals.map(([n, ms]) => `<tr><td>${n}</td><td>${ms.toFixed(1)} ms</td></tr>`).join("");
+        }
+
+        /* ===== Reverb ===== */
+        function calcReverb() {
+            const bpm = Number(document.getElementById("reverbBpm").value);
+            if (!bpm) return;
+            const beat = 60000 / bpm;
+            const pre = beat * Number(document.getElementById("preDivision").value);
+            const dec = beat * Number(document.getElementById("decayDivision").value);
+            document.getElementById("preResult").textContent = pre.toFixed(0) + "ms";
+            document.getElementById("decayResult").textContent = dec.toFixed(0) + "ms";
+        }
+
+        /* ===== Pitch ===== */
+        const keys = [["C",0],["C#",1],["D",2],["D#",3],["E",4],["F",5],["F#",6],["G",7],["G#",8],["A",9],["A#",10],["B",11]];
+        const kFrom = document.getElementById("keyFrom");
+        const kTo = document.getElementById("keyTo");
+        keys.forEach(([n]) => {
+            kFrom.add(new Option(n, n));
+            kTo.add(new Option(n, n));
+        });
+        kFrom.value = "F"; kTo.value = "A";
+
+        function calcPitch() {
+            const f = keys.find(k => k[0] == kFrom.value)[1];
+            const t = keys.find(k => k[0] == kTo.value)[1];
+            let diff = (t - f + 12) % 12;
+            if (diff > 6) diff -= 12;
+            const sign = diff > 0 ? "+" : "";
+            const cents = diff * 100;
+            document.getElementById("pitchResult").textContent = `${sign}${diff} st`;
+            document.getElementById("pitchDetail").textContent =
+                `${kFrom.value} → ${kTo.value} · ${sign}${cents} ct`;
+        }
+
+        /* ===== BPM Tap ===== */
+        let tapTimes = []; let lastTap = 0;
+        const tapBtn = document.getElementById("tapButton");
+        if (tapBtn) tapBtn.addEventListener("click", () => {
+            const now = performance.now();
+            if (lastTap && now - lastTap > 2000) tapTimes = [];
+            tapTimes.push(now); lastTap = now;
+            if (tapTimes.length >= 2) {
+                let intervals = [];
+                for (let i = 1; i < tapTimes.length; i++) intervals.push(tapTimes[i] - tapTimes[i-1]);
+                let avg = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+                let bpm = Math.round(60000 / avg);
+                document.getElementById("tapBpmVal").textContent = bpm;
+                document.getElementById("tapInfo").textContent = intervals.length + " taps avg";
+                document.getElementById("playBpm").value = bpm;
+            }
+        });
+        function resetTap() {
+            tapTimes = []; lastTap = 0;
+            document.getElementById("tapBpmVal").textContent = "---";
+            document.getElementById("tapInfo").textContent = "Нажми в ритм";
+        }
+        function setTapBpm(v) {
+            document.getElementById("tapBpmVal").textContent = v;
+            document.getElementById("playBpm").value = v;
+        }
+
+        /* ===== Play BPM ===== */
+        let playTimer = null;
+        let playBeat = 0;
+        let audioCtx = null;
+
+        function playTick() {
+            playBeat++;
+            const isFirst = playBeat % 4 === 1;
+
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.frequency.value = isFirst ? 1200 : 800;
+            g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.5, audioCtx.currentTime + 0.005);
+            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.07);
+            osc.connect(g);
+            g.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.08);
+
+            const dot = document.getElementById("metroDot");
+            dot.classList.add("active");
+            setTimeout(() => dot.classList.remove("active"), 100);
+        }
+
+        function togglePlay() {
+            const btn = document.getElementById("playBtn");
+            if (playTimer) {
+                clearInterval(playTimer);
+                playTimer = null;
+                btn.textContent = "▶︎ PLAY";
+                return;
+            }
+            const bpm = Number(document.getElementById("playBpm").value) || 120;
+            playBeat = 0;
+            playTick();
+            playTimer = setInterval(playTick, 60000 / bpm);
+            btn.textContent = "STOP";
+        }
+
+        calcDelay(); calcReverb(); calcPitch();
+
+        document.querySelectorAll('.reveal').forEach((el, i) => {
+            el.style.animationDelay = `${0.15 + i * 0.08}s`;
+        });
+    </script>
+</body>
+</html>
