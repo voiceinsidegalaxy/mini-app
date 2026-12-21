@@ -4,6 +4,9 @@ const LINKS = {
   
   // City Pop Drum Kit
   cityPopDrumKit: 'https://t.me/tribute/app?startapp=pNA1',
+
+  // Hip-Hop Drum Kit
+  hipHopDrumKit: 'https://t.me/tribute/app?startapp=pP2J',
   
   // Курсы
   abletonCourse: 'https://t.me/tribute/app?startapp=pNFO',
