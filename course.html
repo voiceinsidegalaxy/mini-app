@@ -306,7 +306,6 @@
             font-size: 0.9rem;
         }
 
-        /* ===== Пример поста (для VIG+) ===== */
         .post-example {
             background: var(--bg-card);
             backdrop-filter: blur(20px);
@@ -362,21 +361,13 @@
         }
         .post-example-body li {
             position: relative;
-            padding: 4px 0 4px 18px;
+            padding: 4px 0 4px 0; /* без точек и отступов */
             color: #b8b8b8;
             font-size: 0.84rem;
             line-height: 1.55;
         }
         .post-example-body li:before {
-            content: "";
-            position: absolute;
-            left: 2px;
-            top: 12px;
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--accent);
-            opacity: 0.8;
+            display: none; /* убираем маркеры */
         }
         .post-example-final {
             margin-top: 16px;
@@ -645,7 +636,6 @@
             });
         }
 
-        /* ===== Пример поста (VIG+) ===== */
         function renderPostExample() {
             return `
                 <section class="post-example reveal">
@@ -728,7 +718,12 @@
             let includesHtml = '';
             if (product.includes) includesHtml += product.includes.map(item => `<li>${item}</li>`).join('');
             if (product.details) includesHtml += product.details.map(d => `<li>${d}</li>`).join('');
-            let includesSection = includesHtml ? `<section class="includes-card reveal"><h3>Что входит:</h3><ul class="included-list">${includesHtml}</ul></section>` : '';
+
+            // Для VIG+ блок «Что входит» не показываем
+            let includesSection = '';
+            if (includesHtml && product.id !== 'vig-subscription') {
+                includesSection = `<section class="includes-card reveal"><h3>Что входит:</h3><ul class="included-list">${includesHtml}</ul></section>`;
+            }
 
             let programSection = '';
             if (product.modules) {
